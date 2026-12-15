@@ -65,17 +65,23 @@ html[dir=rtl] body{font-family:'IBM Plex Sans Arabic','DM Sans',Arial,sans-serif
 html[dir=rtl] *{letter-spacing:0!important}
 html[dir=rtl] h1,html[dir=rtl] .detail h3{font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:600}
 html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
+.ticker{display:none;gap:20px;align-items:baseline;overflow-x:auto;white-space:nowrap;padding:0 0 14px;font-size:12px;direction:ltr}
+.tk{display:flex;gap:8px;align-items:baseline}
+.tk b{font-size:11px;letter-spacing:1px}.tk span{color:#a5b0b0}
+.up{color:#7fe0a0;font-style:normal}.dn{color:#ff8a8a;font-style:normal}
+.tk-src{font-size:10px;color:var(--muted)}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">WORLD<span>TRACE</span></div>
-  <div class="hr"><button id="langBtn" class="lang" aria-label="Language"></button><div class="badge" data-i="badge">PROTOTYPE · LIVE: USGS + NASA</div></div>
+  <div class="hr"><button id="langBtn" class="lang" aria-label="Language"></button><div class="badge" data-i="badge">PROTOTYPE · LIVE DATA</div></div>
 </header>
 <main>
   <div class="eyebrow" data-i="eyebrow">A GLOBAL EXPLORATION PLATFORM</div>
   <h1 data-i="h1">The world, in context.</h1>
   <div class="subtitle" data-i="sub">Discover places, follow signals, understand connections.</div>
+  <div class="ticker" id="ticker" aria-label="Crypto prices"></div>
   <section class="workspace">
     <div class="map-area">
       <div class="tools">
@@ -88,6 +94,7 @@ html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
     </div>
     <aside class="sidebar">
       <h2 id="count">LIVE SIGNALS</h2>
+      <div class="chips" id="range"><button class="chip" data-r="day" data-i="r24">LAST 24H</button><button class="chip" data-r="week" data-i="r7">LAST 7 DAYS</button></div>
       <input id="q" type="search" placeholder="Search signals" aria-label="Search signals">
       <div class="chips" id="chips"></div>
       <div id="list"></div>
@@ -95,7 +102,7 @@ html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
     </aside>
   </section>
 </main>
-<footer><span>WORLDTRACE © 2026</span><span data-i="foot">DATA: USGS · NASA EONET</span></footer>
+<footer><span>WORLDTRACE © 2026</span><span data-i="foot">DATA: USGS · NASA EONET · COINGECKO</span></footer>
 
 <script>
 window.addEventListener('DOMContentLoaded',function(){
@@ -107,23 +114,23 @@ const cmap={};
 const colorOf=c=>cmap[c]||(cmap[c]=PAL[Object.keys(cmap).length%PAL.length]);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const I18N={
-en:{badge:'PROTOTYPE · LIVE: USGS + NASA',eyebrow:'A GLOBAL EXPLORATION PLATFORM',h1:'The world, in context.',sub:'Discover places, follow signals, understand connections.',pause:'PAUSE',rotate:'ROTATE',reset:'RESET',hint:'DRAG TO ROTATE · PINCH TO ZOOM · TAP A POINT',loading:'Loading live signals…',signals:'LIVE SIGNALS',search:'Search signals',all:'ALL',none:'No signals match your search.',details:'DETAILS',explore:'Explore the planet.',tap:'Tap a point on the globe or a signal in the list.',source:'Source: ',open:'Open source page',foot:'DATA: USGS · NASA EONET',err:'Could not load live data. Refresh the page to try again.',gl:'The 3D globe could not load. Your browser may not support WebGL.',eonet:'Open natural event tracked by NASA EONET.'},
-ar:{badge:'نموذج تجريبي · بيانات حية: USGS + ناسا',eyebrow:'منصة استكشاف عالمية',h1:'العالم، في سياقه.',sub:'اكتشف الأماكن، تابع الإشارات، وافهم الروابط.',pause:'إيقاف',rotate:'تدوير',reset:'إعادة ضبط',hint:'اسحب للتدوير · قرّب بإصبعين · اضغط على نقطة',loading:'جارٍ تحميل الإشارات الحية…',signals:'الإشارات الحية',search:'ابحث في الإشارات',all:'الكل',none:'لا توجد إشارات مطابقة لبحثك.',details:'التفاصيل',explore:'استكشف الكوكب.',tap:'اضغط على نقطة في الكرة أو على إشارة من القائمة.',source:'المصدر: ',open:'فتح صفحة المصدر',foot:'البيانات: USGS · ناسا EONET',err:'تعذّر تحميل البيانات الحية. حدّث الصفحة وحاول مجدداً.',gl:'تعذّر تحميل الكرة ثلاثية الأبعاد. قد لا يدعم متصفحك WebGL.',eonet:'حدث طبيعي مفتوح تتابعه ناسا (EONET).'}
+en:{badge:'PROTOTYPE · LIVE DATA',eyebrow:'A GLOBAL EXPLORATION PLATFORM',h1:'The world, in context.',sub:'Discover places, follow signals, understand connections.',pause:'PAUSE',rotate:'ROTATE',reset:'RESET',hint:'DRAG TO ROTATE · PINCH TO ZOOM · TAP A POINT',loading:'Loading live signals…',signals:'LIVE SIGNALS',search:'Search signals',all:'ALL',none:'No signals match your search.',details:'DETAILS',explore:'Explore the planet.',tap:'Tap a point on the globe or a signal in the list.',source:'Source: ',open:'Open source page',foot:'DATA: USGS · NASA EONET · COINGECKO',err:'Could not load live data. Refresh the page to try again.',gl:'The 3D globe could not load. Your browser may not support WebGL.',eonet:'Open natural event tracked by NASA EONET.',r24:'LAST 24H',r7:'LAST 7 DAYS'},
+ar:{badge:'نموذج تجريبي · بيانات حية',eyebrow:'منصة استكشاف عالمية',h1:'العالم، في سياقه.',sub:'اكتشف الأماكن، تابع الإشارات، وافهم الروابط.',pause:'إيقاف',rotate:'تدوير',reset:'إعادة ضبط',hint:'اسحب للتدوير · قرّب بإصبعين · اضغط على نقطة',loading:'جارٍ تحميل الإشارات الحية…',signals:'الإشارات الحية',search:'ابحث في الإشارات',all:'الكل',none:'لا توجد إشارات مطابقة لبحثك.',details:'التفاصيل',explore:'استكشف الكوكب.',tap:'اضغط على نقطة في الكرة أو على إشارة من القائمة.',source:'المصدر: ',open:'فتح صفحة المصدر',foot:'البيانات: USGS · ناسا EONET · CoinGecko',err:'تعذّر تحميل البيانات الحية. حدّث الصفحة وحاول مجدداً.',gl:'تعذّر تحميل الكرة ثلاثية الأبعاد. قد لا يدعم متصفحك WebGL.',eonet:'حدث طبيعي مفتوح تتابعه ناسا (EONET).',r24:'آخر 24 ساعة',r7:'آخر 7 أيام'}
 };
-const CATS={'EARTHQUAKE':'زلزال','WILDFIRES':'حرائق','SEVERE STORMS':'عواصف شديدة','VOLCANOES':'براكين','SEA AND LAKE ICE':'جليد البحار والبحيرات','FLOODS':'فيضانات','LANDSLIDES':'انهيارات أرضية','DROUGHT':'جفاف','DUST AND HAZE':'غبار وضباب','TEMPERATURE EXTREMES':'درجات حرارة متطرفة','SNOW':'ثلوج','MANMADE':'أحداث بشرية المنشأ','WATER COLOR':'لون المياه'};
+const CATS={'EARTHQUAKE':'زلزال','WILDFIRES':'حرائق','SEVERE STORMS':'عواصف شديدة','VOLCANOES':'براكين','SEA AND LAKE ICE':'جليد البحار والبحيرات','FLOODS':'فيضانات','LANDSLIDES':'انهيارات أرضية','DROUGHT':'جفاف','DUST AND HAZE':'غبار وضباب','TEMPERATURE EXTREMES':'درجات حرارة متطرفة','SNOW':'ثلوج','MANMADE':'أحداث بشرية المنشأ','WATER COLOR':'لون المياه','CRYPTO HUB':'مركز كريبتو'};
 let lang='en';
 try{lang=localStorage.getItem('wt-lang')||'en'}catch(e){}
 const T=k=>I18N[lang][k];
 const catLabel=c=>lang==='ar'?(CATS[c]||c):c;
-const subOf=d=>d.kind==='q'?(lang==='ar'?'القوة '+d.mag+'، العمق '+d.depth+' كم.':'Magnitude '+d.mag+', depth '+d.depth+' km.'):T('eonet');
+const subOf=d=>d.kind==='q'?(lang==='ar'?'القوة '+d.mag+'، العمق '+d.depth+' كم.':'Magnitude '+d.mag+', depth '+d.depth+' km.'):d.kind==='c'?(lang==='ar'?'أكبر منصة: '+d.top+' · عدد المنصات: '+d.n+' · حجم 24 ساعة ≈ '+d.vol+' BTC':'Largest exchange: '+d.top+' · '+d.n+' in top 30 · 24h volume ≈ '+d.vol+' BTC'):T('eonet');
 function ov(k){const o=$('overlay');o.dataset.i=k;o.textContent=T(k)}
-let DATA=[],cat=null,query='',activeId=null,rotating=!reduce,globe=null;
+let range='day',CRYPTO=null,DATA=[],cat=null,query='',activeId=null,rotating=!reduce,globe=null;
 
 async function load(){
  const out=[];
  const [qk,ev]=await Promise.allSettled([
-  fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson').then(r=>r.json()),
-  fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=60').then(r=>r.json())
+  fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_'+range+'.geojson').then(r=>r.json()),
+  fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit='+(range==='week'?200:60)).then(r=>r.json())
  ]);
  if(qk.status==='fulfilled')qk.value.features.forEach(f=>out.push({id:'u'+f.id,cat:'EARTHQUAKE',title:f.properties.title,kind:'q',mag:f.properties.mag,depth:Math.round(f.geometry.coordinates[2]),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],w:Math.min(1,Math.max(.2,(f.properties.mag-4)/4)),src:'USGS',url:f.properties.url,time:f.properties.time}));
  if(ev.status==='fulfilled')ev.value.events.forEach(e=>{
@@ -134,6 +141,41 @@ async function load(){
  });
  return out.sort((a,b)=>b.time-a.time);
 }
+const HUB={'United States':[40.7,-74],'Seychelles':[-4.6,55.5],'Cayman Islands':[19.3,-81.3],'British Virgin Islands':[18.4,-64.6],'Hong Kong':[22.3,114.2],'Singapore':[1.35,103.8],'South Korea':[37.6,127],'Japan':[35.7,139.7],'United Kingdom':[51.5,-0.1],'Malta':[35.9,14.5],'Lithuania':[54.7,25.3],'United Arab Emirates':[25.2,55.3],'Germany':[52.5,13.4],'Switzerland':[47.4,8.5],'Canada':[43.7,-79.4],'China':[39.9,116.4],'Turkey':[41,29],'Panama':[9,-79.5],'Estonia':[59.4,24.8],'Australia':[-33.9,151.2],'Bahamas':[25,-77.4],'Cyprus':[35.2,33.4],'Gibraltar':[36.1,-5.4],'Thailand':[13.8,100.5],'India':[19.1,72.9],'Brazil':[-23.6,-46.6],'Mexico':[19.4,-99.1],'Bermuda':[32.3,-64.8],'Netherlands':[52.4,4.9],'Luxembourg':[49.6,6.1],'France':[48.9,2.4],'Vietnam':[21,105.9]};
+async function loadCrypto(){
+ const [c,x]=await Promise.allSettled([
+  fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&price_change_percentage=24h').then(r=>r.json()),
+  fetch('https://api.coingecko.com/api/v3/exchanges?per_page=30').then(r=>r.json())
+ ]);
+ const coins=c.status==='fulfilled'&&Array.isArray(c.value)?c.value.map(k=>({s:String(k.symbol).toUpperCase(),p:k.current_price,ch:k.price_change_percentage_24h})):[];
+ const by={};
+ if(x.status==='fulfilled'&&Array.isArray(x.value))x.value.forEach(e=>{
+  const h=HUB[e.country];if(!h)return;
+  const v=e.trade_volume_24h_btc||0;
+  const g=by[e.country]||(by[e.country]={country:e.country,lat:h[0],lon:h[1],n:0,vol:0,top:e.name,topVol:-1});
+  g.n++;g.vol+=v;if(v>g.topVol){g.topVol=v;g.top=e.name}
+ });
+ const arr=Object.values(by),mx=Math.max(1,...arr.map(g=>g.vol));
+ const hubs=arr.map(g=>({id:'c'+g.country,cat:'CRYPTO HUB',title:g.country,kind:'c',n:g.n,top:g.top,vol:Math.round(g.vol).toLocaleString('en'),lat:g.lat,lon:g.lon,w:Math.min(1,0.3+g.vol/mx*0.7),src:'CoinGecko',url:'https://www.coingecko.com/en/exchanges',time:0}));
+ return {coins,hubs};
+}
+async function loadAll(){
+ const base=await load();
+ if(CRYPTO===null)CRYPTO=await loadCrypto().catch(()=>({coins:[],hubs:[]}));
+ return CRYPTO.hubs.concat(base);
+}
+function renderTicker(){
+ const t=$('ticker');t.replaceChildren();
+ if(!CRYPTO||!CRYPTO.coins.length){t.style.display='none';return}
+ t.style.display='flex';
+ CRYPTO.coins.forEach(c=>{
+  const i=el('div','tk'),up=(c.ch||0)>=0;
+  i.append(el('b',null,c.s),el('span',null,'$'+(c.p>=1?Number(c.p).toLocaleString('en',{maximumFractionDigits:2}):c.p)),el('em',up?'up':'dn',(up?'+':'')+(c.ch||0).toFixed(1)+'%'));
+  t.appendChild(i);
+ });
+ const a=el('a','tk-src','CoinGecko');a.href='https://www.coingecko.com';a.target='_blank';a.rel='noopener noreferrer';t.appendChild(a);
+}
+function syncRange(){document.querySelectorAll('#range .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===range)))}
 function visible(){
  const k=query.trim().toLowerCase();
  return DATA.filter(d=>(!cat||d.cat===cat)&&(!k||d.title.toLowerCase().includes(k)));
@@ -156,7 +198,7 @@ function render(){
   const b=el('button','signal');b.type='button';
   b.setAttribute('aria-pressed',String(d.id===activeId));
   const c=el('div','cat',catLabel(d.cat));c.style.color=colorOf(d.cat);
-  b.append(c,el('span','t',d.title),el('div','pl',new Date(d.time).toLocaleString(lang==='ar'?'ar':'en')));
+  b.append(c,el('span','t',d.title),el('div','pl',d.kind==='c'?d.src:new Date(d.time).toLocaleString(lang==='ar'?'ar':'en')));
   b.onclick=()=>select(d.id,false);
   list.appendChild(b);
  });
@@ -236,13 +278,18 @@ function applyLang(){
 }
 $('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';applyLang()};
 applyLang();
-load().then(d=>{
- DATA=d;
- if(!d.length){ov('err');return}
- $('overlay').style.display='none';
- renderChips();render();
-}).catch(()=>{ov('err')});
+function boot(){
+ const o=$('overlay');o.style.display='flex';ov('loading');
+ loadAll().then(d=>{
+  DATA=d;activeId=null;cat=null;
+  if(!d.length){ov('err');return}
+  o.style.display='none';
+  renderChips();render();showDetails(null);renderTicker();
+ }).catch(()=>{ov('err')});
+}
+document.querySelectorAll('#range .chip').forEach(b=>{b.onclick=()=>{range=b.dataset.r;syncRange();boot()}});
+syncRange();boot();
 });
 </script>
 </body>
-</html> 
+</html>
