@@ -10,24 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<style> .newsbar-track {
-  animation-duration: 300s !important;
-  animation-timing-function: linear !important;
-  animation-iteration-count: infinite !important;
-  direction: ltr !important;
-}
-
-html[lang="ar"] .newsbar-track {
-  animation-direction: reverse !important;
-}
-
-.newsbar:hover .newsbar-track {
-  animation-play-state: paused !important;
-}
-
-.newsbar:hover .newsbar-track {
-  animation-play-state: paused !important;
-}
+<style>
 :root{--bg:#080b0e;--panel:#0d1217;--line:#202a31;--muted:#84919a;--white:#edf1ed;--accent:#83c9b6;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--white);font-family:'DM Sans',Arial,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -35,7 +18,6 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
 header{min-height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4.5%;background:#090d10}
 .brand{font-size:21px;font-weight:800;letter-spacing:3px}
 .brand span{color:var(--accent)}
@@ -44,7 +26,6 @@ main{max-width:1600px;margin:auto;padding:30px 4.5%}
 .eyebrow{color:var(--accent);font-size:10px;letter-spacing:2.5px;font-weight:700}
 h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,48px);font-weight:500;margin:10px 0 7px;letter-spacing:-1px}
 .subtitle{font-size:13px;color:var(--muted);margin-bottom:24px}
-
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) 360px;border:1px solid var(--line)}
 .map-area{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#142329 0%,#0b1115 58%,#080b0e 100%)}
 #globeViz{height:680px;width:100%}
@@ -53,7 +34,6 @@ h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,48px);f
 .tools button:hover{border-color:var(--accent);color:var(--accent)}
 .hint{position:absolute;inset-inline-start:20px;bottom:16px;font-size:9px;letter-spacing:1.4px;color:#74827f;pointer-events:none}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted);font-size:13px;line-height:1.7;pointer-events:none}
-
 .sidebar{background:var(--panel);border-inline-start:1px solid var(--line);padding:22px 20px;max-height:680px;overflow:auto}
 .sidebar h2{font-size:13px;font-weight:600;letter-spacing:1px;margin:0 0 14px}
 #q{width:100%;background:#0a0f13;border:1px solid var(--line);border-radius:3px;padding:10px 12px;font-size:16px}
@@ -72,17 +52,14 @@ h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,48px);f
 .detail h3{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:500;margin:8px 0}
 .detail p{font-size:12px;line-height:1.7;color:#a5b0b0;margin:6px 0}
 .tip{font:600 12px 'DM Sans',sans-serif;padding:4px 8px;background:#0d1217;border:1px solid #34413f;border-radius:3px;color:#edf1ed}
-
 footer{padding:26px 4.5%;display:flex;justify-content:space-between;gap:12px;color:#687572;font-size:10px;letter-spacing:1px}
 .hr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .lang{background:transparent;border:1px solid #52645e;border-radius:3px;padding:8px 12px;font-size:13px}
 .lang:hover{border-color:var(--accent);color:var(--accent)}
-
 html[dir=rtl] body{font-family:'IBM Plex Sans Arabic','DM Sans',Arial,sans-serif}
 html[dir=rtl] *{letter-spacing:0!important}
 html[dir=rtl] h1,html[dir=rtl] .detail h3{font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:600}
 html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
-
 .ticker{display:none;gap:20px;align-items:baseline;overflow-x:auto;white-space:nowrap;padding:0 0 14px;font-size:12px;direction:ltr}
 .tk{display:flex;gap:8px;align-items:baseline}
 .tk b{font-size:11px;letter-spacing:1px}
@@ -92,95 +69,18 @@ html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
 .tk-src{font-size:10px;color:var(--muted)}
 
 /* GLOBAL NEWS TICKER */
-.newsbar{
- display:flex;
- align-items:center;
- min-height:54px;
- margin:0 0 20px;
- background:#0d1418;
- border:1px solid #263832;
- overflow:hidden;
- border-radius:3px;
- direction:ltr;
-}
-.newsbar-label{
- flex-shrink:0;
- display:flex;
- align-items:center;
- gap:9px;
- padding:0 16px;
- height:54px;
- background:#14211f;
- border-inline-end:1px solid #34443e;
- color:#83c9b6;
- font-size:10px;
- letter-spacing:1.5px;
- direction:ltr;
-}
-.live-dot{
- width:7px;
- height:7px;
- flex-shrink:0;
- background:#7fe0a0;
- border-radius:50%;
- box-shadow:0 0 9px #7fe0a0;
-}
-.newsbar-viewport{
- flex:1;
- min-width:0;
- overflow:hidden;
- direction:ltr;
-}
-.newsbar-track{
- display:flex;
- flex-direction:row;
- align-items:center;
- width:max-content;
- direction:ltr;
- animation:newsScroll var(--news-duration,300s) linear infinite;
- animation-play-state:running;
- will-change:transform;
-}
-.newsbar:hover .newsbar-track,
-.newsbar:active .newsbar-track{
- animation-play-state:paused;
-}
-.news-item{
- display:flex;
- flex-shrink:0;
- flex-direction:row;
- align-items:center;
- gap:10px;
- padding:0 22px;
- min-height:54px;
- color:#dce5e1;
- text-decoration:none;
- font-size:12px;
- border-inline-end:1px solid #263832;
- direction:ltr;
-}
+.newsbar{display:flex;align-items:center;min-height:54px;margin:0 0 20px;background:#0d1418;border:1px solid #263832;overflow:hidden;border-radius:3px;direction:ltr}
+.newsbar-label{flex-shrink:0;display:flex;align-items:center;gap:9px;padding:0 16px;height:54px;background:#14211f;border-inline-end:1px solid #34443e;color:#83c9b6;font-size:10px;letter-spacing:1.5px;direction:ltr}
+.live-dot{width:7px;height:7px;flex-shrink:0;background:#7fe0a0;border-radius:50%;box-shadow:0 0 9px #7fe0a0}
+.newsbar-viewport{flex:1;min-width:0;overflow:hidden;direction:ltr}
+.newsbar-track{display:flex;flex-direction:row;align-items:center;width:max-content;direction:ltr;animation:newsScroll var(--news-duration,300s) linear infinite;animation-play-state:running;will-change:transform}
+.newsbar:hover .newsbar-track,.newsbar:active .newsbar-track{animation-play-state:paused}
+.news-item{display:flex;flex-shrink:0;flex-direction:row;align-items:center;gap:10px;padding:0 22px;min-height:54px;color:#dce5e1;text-decoration:none;font-size:12px;border-inline-end:1px solid #263832;direction:ltr}
 .news-item:hover{color:#83c9b6}
-.news-country{
- color:#83c9b6;
- font-size:9px;
- font-weight:800;
- letter-spacing:1px;
- flex-shrink:0;
-}
-.news-headline{
- white-space:nowrap;
-}
-.newsbar-empty{
- color:#84919a;
- padding:15px;
- font-size:11px;
- white-space:nowrap;
-}
-@keyframes newsScroll{
- from{transform:translateX(0)}
- to{transform:translateX(-50%)}
-}
-
+.news-country{color:#83c9b6;font-size:9px;font-weight:800;letter-spacing:1px;flex-shrink:0}
+.news-headline{white-space:nowrap;unicode-bidi:plaintext}
+.newsbar-empty{color:#84919a;padding:15px;font-size:11px;white-space:nowrap}
+@keyframes newsScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:850px){
  header{padding:10px 16px;flex-wrap:wrap;gap:8px}
  .badge{font-size:9px}
@@ -196,9 +96,7 @@ html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
  .newsbar-label{padding:0 10px;font-size:9px}
  .news-item{padding:0 14px;font-size:11px}
 }
-@media(prefers-reduced-motion:reduce){
- .newsbar-track{animation:none}
-}
+@media(prefers-reduced-motion:reduce){.newsbar-track{animation:none}}
 </style>
 </head>
 
@@ -217,10 +115,7 @@ html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
  <div class="subtitle" data-i="sub">Discover places, follow signals, understand connections.</div>
 
  <div class="newsbar" aria-label="Global news headlines">
-  <div class="newsbar-label">
-   <span class="live-dot"></span>
-   <b id="newsLabel">WORLD NEWS</b>
-  </div>
+  <div class="newsbar-label"><span class="live-dot"></span><b id="newsLabel">WORLD NEWS</b></div>
   <div class="newsbar-viewport">
    <div id="newsTrack" class="newsbar-track">
     <span class="newsbar-empty">Loading global headlines...</span>
@@ -262,16 +157,9 @@ html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
 
 <script>
 window.addEventListener('DOMContentLoaded',function(){
-
 const $=id=>document.getElementById(id);
-const el=(t,c,x)=>{
- const e=document.createElement(t);
- if(c)e.className=c;
- if(x!=null)e.textContent=x;
- return e;
-};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-
 const PAL=['#a7e07a','#7fb2ff','#e0a8ff','#83c9b6','#ffb86b','#ff7b7b','#f2e66b'];
 const cmap={};
 const colorOf=c=>cmap[c]||(cmap[c]=PAL[Object.keys(cmap).length%PAL.length]);
@@ -279,98 +167,59 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const I18N={
  en:{
-  badge:'PROTOTYPE · LIVE DATA',
-  eyebrow:'A GLOBAL EXPLORATION PLATFORM',
-  h1:'The world, in context.',
-  sub:'Discover places, follow signals, understand connections.',
+  badge:'PROTOTYPE · LIVE DATA',eyebrow:'A GLOBAL EXPLORATION PLATFORM',
+  h1:'The world, in context.',sub:'Discover places, follow signals, understand connections.',
   pause:'PAUSE',rotate:'ROTATE',reset:'RESET',
   hint:'DRAG TO ROTATE · PINCH TO ZOOM · TAP A POINT',
-  loading:'Loading live signals…',
-  signals:'LIVE SIGNALS',
-  search:'Search signals',
-  all:'ALL',
-  none:'No signals match your search.',
-  details:'DETAILS',
-  explore:'Explore the planet.',
-  tap:'Tap a point on the globe or a signal in the list.',
-  source:'Source: ',
-  open:'Open source page',
+  loading:'Loading live signals…',signals:'LIVE SIGNALS',search:'Search signals',
+  all:'ALL',none:'No signals match your search.',details:'DETAILS',
+  explore:'Explore the planet.',tap:'Tap a point on the globe or a signal in the list.',
+  source:'Source: ',open:'Open source page',
   foot:'DATA: USGS · NASA EONET · COINGECKO · NEWS',
   err:'Could not load live data. Refresh the page to try again.',
   gl:'The 3D globe could not load. Your browser may not support WebGL.',
   eonet:'Open natural event tracked by NASA EONET.',
-  r24:'LAST 24H',
-  r7:'LAST 7 DAYS',
-  heads:'TOP HEADLINES',
+  r24:'LAST 24H',r7:'LAST 7 DAYS',heads:'TOP HEADLINES',
   newsnote:'The country label is based on the headline when identifiable; otherwise it is marked WORLD.',
-  news:'WORLD NEWS',
-  waiting:'Waiting for global headlines...'
+  news:'WORLD NEWS',waiting:'Waiting for global headlines...'
  },
  ar:{
-  badge:'نموذج تجريبي · بيانات حية',
-  eyebrow:'منصة استكشاف عالمية',
-  h1:'العالم، في سياقه.',
-  sub:'اكتشف الأماكن، تابع الإشارات، وافهم الروابط.',
+  badge:'نموذج تجريبي · بيانات حية',eyebrow:'منصة استكشاف عالمية',
+  h1:'العالم، في سياقه.',sub:'اكتشف الأماكن، تابع الإشارات، وافهم الروابط.',
   pause:'إيقاف',rotate:'تدوير',reset:'إعادة ضبط',
   hint:'اسحب للتدوير · قرّب بإصبعين · اضغط على نقطة',
-  loading:'جارٍ تحميل الإشارات الحية…',
-  signals:'الإشارات الحية',
-  search:'ابحث في الإشارات',
-  all:'الكل',
-  none:'لا توجد إشارات مطابقة لبحثك.',
-  details:'التفاصيل',
-  explore:'استكشف الكوكب.',
-  tap:'اضغط على نقطة في الكرة أو على إشارة من القائمة.',
-  source:'المصدر: ',
-  open:'فتح صفحة المصدر',
+  loading:'جارٍ تحميل الإشارات الحية…',signals:'الإشارات الحية',search:'ابحث في الإشارات',
+  all:'الكل',none:'لا توجد إشارات مطابقة لبحثك.',details:'التفاصيل',
+  explore:'استكشف الكوكب.',tap:'اضغط على نقطة في الكرة أو على إشارة من القائمة.',
+  source:'المصدر: ',open:'فتح صفحة المصدر',
   foot:'البيانات: USGS · ناسا EONET · CoinGecko · الأخبار',
   err:'تعذّر تحميل البيانات الحية. حدّث الصفحة وحاول مجدداً.',
   gl:'تعذّر تحميل الكرة ثلاثية الأبعاد. قد لا يدعم متصفحك WebGL.',
   eonet:'حدث طبيعي مفتوح تتابعه ناسا (EONET).',
-  r24:'آخر 24 ساعة',
-  r7:'آخر 7 أيام',
-  heads:'أبرز العناوين',
+  r24:'آخر 24 ساعة',r7:'آخر 7 أيام',heads:'أبرز العناوين',
   newsnote:'تُعرض الدولة إذا أمكن تحديدها من العنوان؛ وإلا يظهر WORLD.',
-  news:'أخبار العالم',
-  waiting:'بانتظار الأخبار العالمية...'
+  news:'أخبار العالم',waiting:'بانتظار الأخبار العالمية...'
  }
 };
 
 const CATS={
- 'EARTHQUAKE':'زلزال',
- 'WILDFIRES':'حرائق',
- 'SEVERE STORMS':'عواصف شديدة',
- 'VOLCANOES':'براكين',
- 'SEA AND LAKE ICE':'جليد البحار والبحيرات',
- 'FLOODS':'فيضانات',
- 'LANDSLIDES':'انهيارات أرضية',
- 'DROUGHT':'جفاف',
- 'DUST AND HAZE':'غبار وضباب',
- 'TEMPERATURE EXTREMES':'درجات حرارة متطرفة',
- 'SNOW':'ثلوج',
- 'MANMADE':'أحداث بشرية المنشأ',
- 'WATER COLOR':'لون المياه',
- 'CRYPTO HUB':'مركز كريبتو',
- 'NEWS':'أخبار'
+ EARTHQUAKE:'زلزال',WILDFIRES:'حرائق','SEVERE STORMS':'عواصف شديدة',
+ VOLCANOES:'براكين','SEA AND LAKE ICE':'جليد البحار والبحيرات',
+ FLOODS:'فيضانات',LANDSLIDES:'انهيارات أرضية',DROUGHT:'جفاف',
+ 'DUST AND HAZE':'غبار وضباب','TEMPERATURE EXTREMES':'درجات حرارة متطرفة',
+ SNOW:'ثلوج',MANMADE:'أحداث بشرية المنشأ','WATER COLOR':'لون المياه',
+ 'CRYPTO HUB':'مركز كريبتو',NEWS:'أخبار'
 };
 
 let lang='en';
 try{lang=localStorage.getItem('wt-lang')||'en'}catch(e){}
 if(!I18N[lang])lang='en';
-
 const T=k=>I18N[lang][k];
 const catLabel=c=>lang==='ar'?(CATS[c]||c):c;
 
-let range='day';
-let parts={base:[],crypto:[],news:[]};
-let bootId=0;
-let CRYPTO=null;
-let DATA=[];
-let cat=null;
-let query='';
-let activeId=null;
-let rotating=!reduce;
-let globe=null;
+let range='day',parts={base:[],crypto:[],news:[]},bootId=0;
+let CRYPTO=null,DATA=[],cat=null,query='',activeId=null;
+let rotating=!reduce,globe=null;
 
 const subOf=d=>
  d.kind==='q'
@@ -378,20 +227,11 @@ const subOf=d=>
  :d.kind==='c'
  ?(lang==='ar'?'أكبر منصة: '+d.top+' · عدد المنصات: '+d.n+' · حجم 24 ساعة ≈ '+d.vol+' BTC':'Largest exchange: '+d.top+' · '+d.n+' in top 30 · 24h volume ≈ '+d.vol+' BTC')
  :d.kind==='n'
- ?(lang==='ar'?'أبرز الأخبار من وسائل إعلام في '+d.title+' ('+d.n+' مقال، آخر '+(range==='week'?'7 أيام':'24 ساعة')+').':'Top stories from outlets in '+d.title+' ('+d.n+' articles, last '+(range==='week'?'7 days':'24h')+').')
+ ?(lang==='ar'?'أبرز الأخبار من وسائل إعلام في '+d.title+' ('+d.n+' مقال، آخر '+(range==='week'?'7 أيام':'24 ساعة')+').':'Top stories from outlets in '+d.title+' ('+d.n+' articles, last '+(range==='week'?'7 days':'24h').')')
  :T('eonet');
 
-function ov(k){
- const o=$('overlay');
- o.dataset.i=k;
- o.textContent=T(k);
-}
-
-function ft(u,ms){
- const c=new AbortController();
- setTimeout(()=>c.abort(),ms||9000);
- return fetch(u,{signal:c.signal});
-}
+function ov(k){const o=$('overlay');o.dataset.i=k;o.textContent=T(k)}
+function ft(u,ms){const c=new AbortController();setTimeout(()=>c.abort(),ms||9000);return fetch(u,{signal:c.signal})}
 
 async function load(){
  const out=[];
@@ -399,80 +239,46 @@ async function load(){
   ft('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_'+range+'.geojson').then(r=>r.json()),
   ft('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit='+(range==='week'?200:60)).then(r=>r.json())
  ]);
-
  if(qk.status==='fulfilled'&&qk.value.features){
   qk.value.features.forEach(f=>out.push({
-   id:'u'+f.id,
-   cat:'EARTHQUAKE',
-   title:f.properties.title,
-   kind:'q',
-   mag:f.properties.mag,
-   depth:Math.round(f.geometry.coordinates[2]),
-   lat:f.geometry.coordinates[1],
-   lon:f.geometry.coordinates[0],
+   id:'u'+f.id,cat:'EARTHQUAKE',title:f.properties.title,kind:'q',
+   mag:f.properties.mag,depth:Math.round(f.geometry.coordinates[2]),
+   lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],
    w:Math.min(1,Math.max(.2,(f.properties.mag-4)/4)),
-   src:'USGS',
-   url:f.properties.url,
-   time:f.properties.time
+   src:'USGS',url:f.properties.url,time:f.properties.time
   }));
  }
-
  if(ev.status==='fulfilled'&&ev.value.events){
   ev.value.events.forEach(e=>{
-   const g=e.geometry&&e.geometry[e.geometry.length-1];
-   if(!g)return;
+   const g=e.geometry&&e.geometry[e.geometry.length-1];if(!g)return;
    const c=g.type==='Point'?g.coordinates:(g.coordinates&&g.coordinates[0]&&g.coordinates[0][0]);
    if(!Array.isArray(c)||typeof c[0]!=='number')return;
    out.push({
-    id:'e'+e.id,
-    cat:((e.categories&&e.categories[0]&&e.categories[0].title)||'EVENT').toUpperCase(),
-    title:e.title,
-    kind:'e',
-    lat:c[1],
-    lon:c[0],
-    w:.5,
-    src:'NASA EONET',
-    url:e.link,
-    time:new Date(g.date).getTime()
+    id:'e'+e.id,cat:((e.categories&&e.categories[0]&&e.categories[0].title)||'EVENT').toUpperCase(),
+    title:e.title,kind:'e',lat:c[1],lon:c[0],w:.5,
+    src:'NASA EONET',url:e.link,time:new Date(g.date).getTime()
    });
   });
  }
-
  return out.sort((a,b)=>b.time-a.time);
 }
 
 const HUB={
- 'United States':[40.7,-74],
- 'Seychelles':[-4.6,55.5],
- 'Cayman Islands':[19.3,-81.3],
- 'British Virgin Islands':[18.4,-64.6],
- 'Hong Kong':[22.3,114.2],
- 'Singapore':[1.35,103.8],
- 'South Korea':[37.6,127],
- 'Japan':[35.7,139.7],
- 'United Kingdom':[51.5,-0.1],
- 'Malta':[35.9,14.5],
- 'Lithuania':[54.7,25.3],
- 'United Arab Emirates':[25.2,55.3],
- 'Germany':[52.5,13.4],
- 'Switzerland':[47.4,8.5],
- 'Canada':[43.7,-79.4],
- 'China':[39.9,116.4],
- 'Turkey':[41,29],
- 'Panama':[9,-79.5],
- 'Estonia':[59.4,24.8],
- 'Australia':[-33.9,151.2],
- 'Bahamas':[25,-77.4],
- 'Cyprus':[35.2,33.4],
- 'Gibraltar':[36.1,-5.4],
- 'Thailand':[13.8,100.5],
- 'India':[19.1,72.9],
- 'Brazil':[-23.6,-46.6],
- 'Mexico':[19.4,-99.1],
- 'Bermuda':[32.3,-64.8],
- 'Netherlands':[52.4,4.9],
- 'Luxembourg':[49.6,6.1],
- 'France':[48.9,2.4],
+ 'United States':[40.7,-74],'Seychelles':[-4.6,55.5],
+ 'Cayman Islands':[19.3,-81.3],'British Virgin Islands':[18.4,-64.6],
+ 'Hong Kong':[22.3,114.2],'Singapore':[1.35,103.8],
+ 'South Korea':[37.6,127],'Japan':[35.7,139.7],
+ 'United Kingdom':[51.5,-0.1],'Malta':[35.9,14.5],
+ 'Lithuania':[54.7,25.3],'United Arab Emirates':[25.2,55.3],
+ 'Germany':[52.5,13.4],'Switzerland':[47.4,8.5],
+ 'Canada':[43.7,-79.4],'China':[39.9,116.4],
+ 'Turkey':[41,29],'Panama':[9,-79.5],'Estonia':[59.4,24.8],
+ 'Australia':[-33.9,151.2],'Bahamas':[25,-77.4],
+ 'Cyprus':[35.2,33.4],'Gibraltar':[36.1,-5.4],
+ 'Thailand':[13.8,100.5],'India':[19.1,72.9],
+ 'Brazil':[-23.6,-46.6],'Mexico':[19.4,-99.1],
+ 'Bermuda':[32.3,-64.8],'Netherlands':[52.4,4.9],
+ 'Luxembourg':[49.6,6.1],'France':[48.9,2.4],
  'Vietnam':[21,105.9]
 };
 
@@ -481,50 +287,29 @@ async function loadCrypto(){
   ft('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&price_change_percentage=24h').then(r=>r.json()),
   ft('https://api.coingecko.com/api/v3/exchanges?per_page=30').then(r=>r.json())
  ]);
-
- const coins=c.status==='fulfilled'&&Array.isArray(c.value)
-  ?c.value.map(k=>({
-   s:String(k.symbol).toUpperCase(),
-   p:k.current_price,
-   ch:k.price_change_percentage_24h
-  }))
-  :[];
+ const coins=c.status==='fulfilled'&&Array.isArray(c.value)?c.value.map(k=>({
+  s:String(k.symbol).toUpperCase(),p:k.current_price,ch:k.price_change_percentage_24h
+ })):[];
 
  const by={};
-
  if(x.status==='fulfilled'&&Array.isArray(x.value)){
   x.value.forEach(e=>{
-   const h=HUB[e.country];
-   if(!h)return;
+   const h=HUB[e.country];if(!h)return;
    const v=e.trade_volume_24h_btc||0;
    const g=by[e.country]||(by[e.country]={
     country:e.country,lat:h[0],lon:h[1],n:0,vol:0,top:e.name,topVol:-1
    });
-   g.n++;
-   g.vol+=v;
+   g.n++;g.vol+=v;
    if(v>g.topVol){g.topVol=v;g.top=e.name}
   });
  }
-
- const arr=Object.values(by);
- const mx=Math.max(1,...arr.map(g=>g.vol));
-
+ const arr=Object.values(by),mx=Math.max(1,...arr.map(g=>g.vol));
  const hubs=arr.map(g=>({
-  id:'c'+g.country,
-  cat:'CRYPTO HUB',
-  title:g.country,
-  kind:'c',
-  n:g.n,
-  top:g.top,
-  vol:Math.round(g.vol).toLocaleString('en'),
-  lat:g.lat,
-  lon:g.lon,
-  w:Math.min(1,0.3+g.vol/mx*0.7),
-  src:'CoinGecko',
-  url:'https://www.coingecko.com/en/exchanges',
-  time:0
+  id:'c'+g.country,cat:'CRYPTO HUB',title:g.country,kind:'c',
+  n:g.n,top:g.top,vol:Math.round(g.vol).toLocaleString('en'),
+  lat:g.lat,lon:g.lon,w:Math.min(1,.3+g.vol/mx*.7),
+  src:'CoinGecko',url:'https://www.coingecko.com/en/exchanges',time:0
  }));
-
  return {coins,hubs};
 }
 
@@ -532,29 +317,16 @@ async function loadNews(){
  try{
   const r=await ft('/api/news?range='+range);
   if(!r.ok)throw new Error('News API '+r.status);
-
-  const d=await r.json();
-  const hubs=Array.isArray(d.hubs)?d.hubs:[];
+  const d=await r.json(),hubs=Array.isArray(d.hubs)?d.hubs:[];
   const mx=Math.max(1,...hubs.map(g=>g.n||1));
-
   return hubs.map(g=>({
-   id:'n'+g.country,
-   cat:'NEWS',
-   title:g.country,
-   kind:'n',
-   n:g.n||0,
-   items:Array.isArray(g.items)?g.items:[],
-   lat:g.lat,
-   lon:g.lon,
-   w:Math.min(1,0.3+(g.n||1)/mx*0.7),
-   src:d.source||'World News',
-   url:'',
+   id:'n'+g.country,cat:'NEWS',title:g.country,kind:'n',
+   n:g.n||0,items:Array.isArray(g.items)?g.items:[],
+   lat:g.lat,lon:g.lon,w:Math.min(1,.3+(g.n||1)/mx*.7),
+   src:d.source||'World News',url:'',
    time:Math.max(0,...(g.items||[]).map(i=>i.time||0))
   }));
- }catch(e){
-  console.error('WorldTrace news:',e);
-  return [];
- }
+ }catch(e){console.error('WorldTrace news:',e);return []}
 }
 
 async function loadAll(){
@@ -564,84 +336,61 @@ async function loadAll(){
 }
 
 function renderTicker(){
- const t=$('ticker');
- t.replaceChildren();
-
- if(!CRYPTO||!CRYPTO.coins.length){
-  t.style.display='none';
-  return;
- }
-
+ const t=$('ticker');t.replaceChildren();
+ if(!CRYPTO||!CRYPTO.coins.length){t.style.display='none';return}
  t.style.display='flex';
-
  CRYPTO.coins.forEach(c=>{
-  const i=el('div','tk');
-  const up=(c.ch||0)>=0;
-  i.append(
-   el('b',null,c.s),
+  const i=el('div','tk'),up=(c.ch||0)>=0;
+  i.append(el('b',null,c.s),
    el('span',null,'$'+(c.p>=1?Number(c.p).toLocaleString('en',{maximumFractionDigits:2}):c.p)),
-   el('em',up?'up':'dn',(up?'+':'')+(c.ch||0).toFixed(1)+'%')
-  );
+   el('em',up?'up':'dn',(up?'+':'')+(c.ch||0).toFixed(1)+'%'));
   t.appendChild(i);
  });
-
  const a=el('a','tk-src','CoinGecko');
- a.href='https://www.coingecko.com';
- a.target='_blank';
- a.rel='noopener noreferrer';
- t.appendChild(a);
+ a.href='https://www.coingecko.com';a.target='_blank';a.rel='noopener noreferrer';t.appendChild(a);
 }
 
-/* Identify a country only when the headline explicitly mentions it. */
 function countryFromHeadline(title){
  const countries=[
-  'United Arab Emirates','United States','United Kingdom',
-  'South Korea','North Korea','Saudi Arabia','South Africa',
-  'New Zealand','Sri Lanka','Hong Kong','Germany','France',
-  'Iraq','Syria','Lebanon','Jordan','Israel','Palestine',
-  'Iran','Turkey','Ukraine','Russia','China','Japan','India',
-  'Pakistan','Australia','Canada','Brazil','Mexico','Egypt',
-  'Nigeria','Kenya','Taiwan','Singapore','Indonesia','Thailand',
-  'Vietnam','Poland','Italy','Spain','Sweden','Norway','Finland',
-  'Romania','Greece','Argentina','Venezuela','Colombia','Sudan',
-  'Yemen','Qatar','Kuwait','Morocco','Libya','Tunisia'
+  'United Arab Emirates','United States','United Kingdom','South Korea',
+  'North Korea','Saudi Arabia','South Africa','New Zealand','Sri Lanka',
+  'Hong Kong','Germany','France','Iraq','Syria','Lebanon','Jordan',
+  'Israel','Palestine','Iran','Turkey','Ukraine','Russia','China','Japan',
+  'India','Pakistan','Australia','Canada','Brazil','Mexico','Egypt',
+  'Nigeria','Kenya','Taiwan','Singapore','Indonesia','Thailand','Vietnam',
+  'Poland','Italy','Spain','Sweden','Norway','Finland','Romania','Greece',
+  'Argentina','Venezuela','Colombia','Sudan','Yemen','Qatar','Kuwait',
+  'Morocco','Libya','Tunisia'
  ];
-
  const text=String(title||'');
-
  for(const country of countries){
   const escaped=country.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  if(new RegExp('(^|[^a-z])'+escaped+'([^a-z]|$)','i').test(text)){
-   return country.toUpperCase();
-  }
+  if(new RegExp('(^|[^a-z])'+escaped+'([^a-z]|$)','i').test(text))return country.toUpperCase();
  }
-
  if(/\b(EU|EUROPE|EUROPEAN UNION)\b/i.test(text))return 'EUROPE';
  return 'WORLD';
 }
 
-/* Build a slow, continuous news ticker in both languages. */
+/* Select the translated headline when the API provides title_ar. */
+function headlineOf(item){
+ if(lang==='ar'&&item.title_ar)return item.title_ar;
+ return item.title||'';
+}
+
+/* Very slow continuous ticker. Same leftward direction in both languages. */
 function renderNewsTicker(){
- const track=$('newsTrack');
- if(!track)return;
-
+ const track=$('newsTrack');if(!track)return;
  track.replaceChildren();
+ track.style.animation='none';
 
- const seen=new Set();
- const items=[];
-
- parts.news.forEach(group=>{
-  (group.items||[]).forEach(item=>{
-   if(!item.title||!item.url||seen.has(item.url))return;
-   seen.add(item.url);
-   items.push(item);
-  });
- });
-
+ const seen=new Set(),items=[];
+ parts.news.forEach(group=>(group.items||[]).forEach(item=>{
+  if(!item.title||!item.url||seen.has(item.url))return;
+  seen.add(item.url);items.push(item);
+ }));
  items.sort((a,b)=>(b.time||0)-(a.time||0));
 
  if(!items.length){
-  track.style.animation='none';
   track.appendChild(el('span','newsbar-empty',T('waiting')));
   return;
  }
@@ -649,32 +398,27 @@ function renderNewsTicker(){
  function addItems(){
   items.forEach(item=>{
    const a=el('a','news-item');
-   a.href=item.url;
-   a.target='_blank';
-   a.rel='noopener noreferrer';
-
+   a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
    a.appendChild(el('span','news-country',countryFromHeadline(item.title)));
-   a.appendChild(el('span','news-headline',item.title));
-
+   const headline=el('span','news-headline',headlineOf(item));
+   headline.dir='auto';
+   a.appendChild(headline);
    track.appendChild(a);
   });
  }
-
  addItems();
  addItems();
 
- // Measure one copy of the headlines and choose a readable speed.
  const distance=track.scrollWidth/2;
- const duration=Math.max(100,Math.min(300,distance/35));
 
+ // 8 pixels per second: deliberately very slow.
+ const duration=Math.max(300,distance/8);
  track.style.setProperty('--news-duration',duration+'s');
- track.style.animation='none';
-
- // Restart the animation after rebuilding the content.
  void track.offsetWidth;
 
- track.style.animation='newsScroll var(--news-duration) linear infinite';
- track.style.animationDirection=lang==='ar'?'reverse':'normal';
+ // Always move from right to left. No reverse in Arabic mode.
+ track.style.animation='newsScroll '+duration+'s linear infinite';
+ track.style.animationDirection='normal';
 }
 
 function syncRange(){
@@ -685,62 +429,31 @@ function syncRange(){
 
 function visible(){
  const k=query.trim().toLowerCase();
- return DATA.filter(d=>
-  (!cat||d.cat===cat)&&
-  (!k||d.title.toLowerCase().includes(k))
- );
+ return DATA.filter(d=>(!cat||d.cat===cat)&&(!k||d.title.toLowerCase().includes(k)));
 }
 
 function renderChips(){
- const box=$('chips');
- box.replaceChildren();
-
+ const box=$('chips');box.replaceChildren();
  ['ALL',...Array.from(new Set(DATA.map(d=>d.cat)))].forEach(c=>{
   const b=el('button','chip',c==='ALL'?T('all'):catLabel(c));
-  b.type='button';
-  b.setAttribute('aria-pressed',String(c==='ALL'?!cat:cat===c));
-
-  b.onclick=()=>{
-   cat=c==='ALL'?null:c;
-   renderChips();
-   render();
-  };
-
+  b.type='button';b.setAttribute('aria-pressed',String(c==='ALL'?!cat:cat===c));
+  b.onclick=()=>{cat=c==='ALL'?null:c;renderChips();render()};
   box.appendChild(b);
  });
 }
 
 function render(){
- const vis=visible();
- const list=$('list');
-
+ const vis=visible(),list=$('list');
  $('count').textContent=T('signals')+' ('+vis.length+')';
  list.replaceChildren();
-
- if(!vis.length&&DATA.length){
-  list.appendChild(el('div','empty',T('none')));
- }
-
+ if(!vis.length&&DATA.length)list.appendChild(el('div','empty',T('none')));
  vis.slice(0,80).forEach(d=>{
-  const b=el('button','signal');
-  b.type='button';
+  const b=el('button','signal');b.type='button';
   b.setAttribute('aria-pressed',String(d.id===activeId));
-
-  const c=el('div','cat',catLabel(d.cat));
-  c.style.color=colorOf(d.cat);
-
-  b.append(
-   c,
-   el('span','t',d.title),
-   el('div','pl',d.kind==='c'||d.kind==='n'
-    ?d.src
-    :new Date(d.time).toLocaleString(lang==='ar'?'ar':'en'))
-  );
-
-  b.onclick=()=>select(d.id,false);
-  list.appendChild(b);
+  const c=el('div','cat',catLabel(d.cat));c.style.color=colorOf(d.cat);
+  b.append(c,el('span','t',d.title),el('div','pl',d.kind==='c'||d.kind==='n'?d.src:new Date(d.time).toLocaleString(lang==='ar'?'ar':'en')));
+  b.onclick=()=>select(d.id,false);list.appendChild(b);
  });
-
  if(globe){
   globe.pointsData(vis);
   const a=activeId&&vis.find(d=>d.id===activeId);
@@ -749,248 +462,133 @@ function render(){
 }
 
 function showDetails(d){
- const box=$('details');
- box.replaceChildren();
-
+ const box=$('details');box.replaceChildren();
  if(!d){
-  const l=el('div','dl',T('details'));
-  l.style.color='var(--accent)';
-  box.append(l,el('h3',null,T('explore')),el('p',null,T('tap')));
-  return;
+  const l=el('div','dl',T('details'));l.style.color='var(--accent)';
+  box.append(l,el('h3',null,T('explore')),el('p',null,T('tap')));return;
  }
-
- const l=el('div','dl',catLabel(d.cat));
- l.style.color=colorOf(d.cat);
-
- box.append(
-  l,
-  el('h3',null,d.title),
-  el('p',null,subOf(d)),
-  el('p',null,T('source')+d.src)
- );
-
+ const l=el('div','dl',catLabel(d.cat));l.style.color=colorOf(d.cat);
+ box.append(l,el('h3',null,d.title),el('p',null,subOf(d)),el('p',null,T('source')+d.src));
  if(d.items){
   box.appendChild(el('p',null,T('heads')));
-
   d.items.forEach(it=>{
-   const p=el('p');
-
+   const p=el('p'),title=headlineOf(it);
    if(/^https?:\/\//.test(it.url||'')){
-    const a=el('a',null,it.title);
-    a.href=it.url;
-    a.target='_blank';
-    a.rel='noopener noreferrer';
-    p.appendChild(a);
-   }else{
-    p.textContent=it.title;
-   }
-
-   p.appendChild(el('span',null,' · '+(it.domain||'')));
-   box.appendChild(p);
+    const a=el('a',null,title);a.href=it.url;a.target='_blank';a.rel='noopener noreferrer';a.dir='auto';p.appendChild(a);
+   }else p.textContent=title;
+   p.appendChild(el('span',null,' · '+(it.domain||'')));box.appendChild(p);
   });
-
   box.appendChild(el('p',null,T('newsnote')));
  }
-
  if(/^https:\/\//.test(d.url||'')){
-  const p=el('p');
-  const a=el('a',null,T('open'));
-  a.href=d.url;
-  a.target='_blank';
-  a.rel='noopener noreferrer';
-  p.appendChild(a);
-  box.appendChild(p);
+  const p=el('p'),a=el('a',null,T('open'));
+  a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';p.appendChild(a);box.appendChild(p);
  }
 }
 
 function select(id,fromGlobe){
- const d=DATA.find(x=>x.id===id);
- if(!d)return;
-
+ const d=DATA.find(x=>x.id===id);if(!d)return;
  activeId=id;
-
- if(globe){
-  globe.pointOfView({lat:d.lat,lng:d.lon,altitude:1.8},1000);
-  setRot(false);
- }
-
- render();
- showDetails(d);
-
- if(innerWidth<=850){
-  $('details').scrollIntoView({
-   behavior:reduce?'auto':'smooth',
-   block:'center'
-  });
- }
+ if(globe){globe.pointOfView({lat:d.lat,lng:d.lon,altitude:1.8},1000);setRot(false)}
+ render();showDetails(d);
+ if(innerWidth<=850)$('details').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
 }
 
 function reset(){
- activeId=null;
- render();
- showDetails(null);
+ activeId=null;render();showDetails(null);
  if(globe)globe.pointOfView({lat:20,lng:10,altitude:3},1000);
 }
 
 function setRot(v){
- rotating=v;
- if(globe)globe.controls().autoRotate=v;
+ rotating=v;if(globe)globe.controls().autoRotate=v;
  $('rotBtn').textContent=v?T('pause'):T('rotate');
 }
 
-$('q').addEventListener('input',e=>{
- query=e.target.value;
- render();
-});
-
-$('rotBtn').onclick=()=>setRot(!rotating);
-$('resetBtn').onclick=reset;
-
 try{
  const host=$('globeViz');
-
  globe=Globe()(host)
   .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg')
   .backgroundColor('rgba(0,0,0,0)')
   .atmosphereColor('#8fd0c0')
   .atmosphereAltitude(0.2)
-  .pointLat('lat')
-  .pointLng('lon')
+  .pointLat('lat').pointLng('lon')
   .pointColor(d=>colorOf(d.cat))
   .pointRadius(d=>d.id===activeId?0.9:0.25+d.w*0.45)
   .pointAltitude(d=>d.id===activeId?0.06:0.01)
   .pointLabel(d=>'<div class="tip">'+esc(d.title)+'</div>')
   .onPointClick(d=>select(d.id,true))
-  .ringLat('lat')
-  .ringLng('lon')
+  .ringLat('lat').ringLng('lon')
   .ringMaxRadius(5)
   .ringPropagationSpeed(reduce?0:2)
   .ringRepeatPeriod(1300)
   .ringColor(()=>t=>'rgba(131,201,182,'+(1-t)+')');
 
  globe.pointOfView({lat:20,lng:10,altitude:3});
-
- const c=globe.controls();
- c.autoRotate=rotating;
- c.autoRotateSpeed=0.35;
- c.enableDamping=true;
- c.addEventListener('start',()=>setRot(false));
-
- new ResizeObserver(()=>{
-  globe.width(host.clientWidth);
-  globe.height(host.clientHeight);
- }).observe(host);
-
+ const c=globe.controls();c.autoRotate=rotating;c.autoRotateSpeed=0.35;
+ c.enableDamping=true;c.addEventListener('start',()=>setRot(false));
+ new ResizeObserver(()=>{globe.width(host.clientWidth);globe.height(host.clientHeight)}).observe(host);
  setRot(rotating);
-
-}catch(e){
- globe=null;
- ov('gl');
-}
+}catch(e){globe=null;ov('gl')}
 
 function applyLang(){
  document.documentElement.lang=lang;
  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-
- document.querySelectorAll('[data-i]').forEach(e=>{
-  e.textContent=T(e.dataset.i);
- });
-
+ document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=T(e.dataset.i)});
  $('q').placeholder=T('search');
  $('langBtn').textContent=lang==='ar'?'English':'عربي';
  $('newsLabel').textContent=T('news');
-
  $('rotBtn').textContent=rotating?T('pause'):T('rotate');
-
  try{localStorage.setItem('wt-lang',lang)}catch(e){}
-
- renderChips();
- render();
- showDetails(DATA.find(x=>x.id===activeId)||null);
-
- // Rebuild the ticker using the selected language and direction.
+ renderChips();render();showDetails(DATA.find(x=>x.id===activeId)||null);
  renderNewsTicker();
 }
 
-$('langBtn').onclick=()=>{
- lang=lang==='ar'?'en':'ar';
- applyLang();
-};
-
+$('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';applyLang()};
 applyLang();
 
 function merge(){
  DATA=parts.crypto.concat(parts.news,parts.base);
- renderChips();
- render();
- renderNewsTicker();
+ renderChips();render();renderNewsTicker();
 }
 
 function boot(){
- const id=++bootId;
- const o=$('overlay');
-
- o.style.display='flex';
- ov('loading');
-
- parts.base=[];
- parts.news=[];
- activeId=null;
- cat=null;
- showDetails(null);
- merge();
+ const id=++bootId,o=$('overlay');
+ o.style.display='flex';ov('loading');
+ parts.base=[];parts.news=[];activeId=null;cat=null;
+ showDetails(null);merge();
 
  load().then(b=>{
   if(id!==bootId)return;
-
   parts.base=b;
-
-  if(!b.length&&!parts.crypto.length){
-   ov('err');
-   return;
-  }
-
-  o.style.display='none';
-  merge();
-
- }).catch(()=>{
-  if(id===bootId)ov('err');
- });
+  if(!b.length&&!parts.crypto.length){ov('err');return}
+  o.style.display='none';merge();
+ }).catch(()=>{if(id===bootId)ov('err')});
 
  loadNews().then(n=>{
-  if(id===bootId){
-   parts.news=n;
-   merge();
-  }
+  if(id===bootId){parts.news=n;merge()}
  });
 
  if(CRYPTO===null){
-  loadCrypto()
-   .catch(()=>({coins:[],hubs:[]}))
-   .then(c=>{
-    CRYPTO=c;
-    parts.crypto=c.hubs;
-    renderTicker();
-    merge();
-   });
+  loadCrypto().catch(()=>({coins:[],hubs:[]})).then(c=>{
+   CRYPTO=c;parts.crypto=c.hubs;renderTicker();merge();
+  });
  }else{
-  parts.crypto=CRYPTO.hubs;
-  renderTicker();
+  parts.crypto=CRYPTO.hubs;renderTicker();
  }
 }
 
+$('q').addEventListener('input',e=>{query=e.target.value;render()});
+$('rotBtn').onclick=()=>setRot(!rotating);
+$('resetBtn').onclick=reset;
+
 document.querySelectorAll('#range .chip').forEach(b=>{
- b.onclick=()=>{
-  range=b.dataset.r;
-  syncRange();
-  boot();
- };
+ b.onclick=()=>{range=b.dataset.r;syncRange();boot()};
 });
 
 syncRange();
 boot();
-
 });
 </script>
 </body>
 </html>
+
