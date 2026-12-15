@@ -4,120 +4,174 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WORLDTRACE</title>
-<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
+<title>WORLDTRACE | World Pulse</title>
+<script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d16;color:white;font-family:Arial,sans-serif}
-header{height:70px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;background:#101927;border-bottom:1px solid #263347}
-.logo{font-size:23px;font-weight:bold;letter-spacing:2px}
-.logo span{color:#28d7b0}
-.status{font-size:12px;color:#28d7b0}
-main{padding:18px}
-h1{font-size:25px;margin:8px 0}
-p{color:#94a3b8;font-size:14px}
-.filters{display:flex;gap:8px;overflow:auto;margin:18px 0}
-.filters button,.add{border:1px solid #34445a;background:#152235;color:white;padding:10px 15px;border-radius:20px;white-space:nowrap}
-.filters button.active,.add{background:#087e70;border-color:#087e70}
-#map{height:65vh;min-height:390px;border:1px solid #34445a;border-radius:14px;overflow:hidden}
-.footer{font-size:12px;color:#8292a8;padding:14px 2px} 
-.maplibregl-popup-content {
-  color: #152235 !important;
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 18px;
-  font-size: 14px;
+body{margin:0;background:#050911;color:#edf5ff;font-family:Arial,sans-serif;overflow-x:hidden}
+header{height:76px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #18283a;background:#080f1b;position:relative;z-index:5}
+.logo{font-size:25px;font-weight:800;letter-spacing:3px}
+.logo span{color:#42e6c0}
+.pulse{color:#42e6c0;font-size:12px;letter-spacing:2px}
+main{max-width:1500px;margin:auto;padding:28px 4%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1{font-size:30px;margin:0 0 8px}
+.subtitle{color:#8294aa;font-size:14px}
+.live{color:#42e6c0;font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;margin-top:25px}
+.globe-box{position:relative;background:radial-gradient(ellipse at center,#10253b 0%,#07111e 48%,#050911 78%);border:1px solid #20364b;border-radius:20px;overflow:hidden;min-height:570px}
+#globeViz{width:100%;height:570px}
+.globe-tag{position:absolute;top:20px;left:20px;z-index:2;color:#8da8bf;font-size:11px;letter-spacing:2px;pointer-events:none}
+.globe-bottom{position:absolute;bottom:18px;left:20px;color:#71869d;font-size:11px;pointer-events:none}
+.side{background:#0b1421;border:1px solid #1b2c40;border-radius:18px;padding:20px}
+.side h2{font-size:17px;margin:0 0 5px}
+.muted{font-size:12px;color:#8294aa;margin-bottom:20px}
+.event{padding:15px 0;border-bottom:1px solid #1d2b3d;cursor:pointer}
+.event:last-child{border:0}
+.event:hover .event-title{color:#42e6c0}
+.event-title{font-size:14px;font-weight:bold;margin:7px 0}
+.event-meta{font-size:11px;color:#8395a9}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#42e6c0;margin-right:7px;box-shadow:0 0 9px #42e6c0}
+.tag{font-size:10px;color:#42e6c0;letter-spacing:1px}
+.controls{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
+.controls button{background:#101f30;border:1px solid #294158;color:#dce9f7;padding:10px 14px;border-radius:9px;font-size:12px}
+.controls button:active{background:#174c4b}
+.info{margin-top:18px;padding:14px;background:#101e2d;border-radius:12px;min-height:90px}
+.info strong{color:#42e6c0}
+.info p{color:#a0b0c2;font-size:13px;line-height:1.5}
+.footer{text-align:center;color:#52657b;font-size:11px;padding:28px}
+@media(max-width:800px){
+header{height:65px;padding:0 17px}
+.logo{font-size:21px}
+main{padding:22px 14px}
+h1{font-size:24px}
+.layout{grid-template-columns:1fr;gap:14px}
+.globe-box{min-height:420px}
+#globeViz{height:420px}
+.side{padding:17px}
 }
-.maplibregl-popup-content strong {
-  color: #087e70;
-  font-size: 18px;
-}
-.maplibregl-popup-content p {
-  color: #64748b !important;
-}
-
-</style> 
+</style>
 </head>
 <body>
 <header>
 <div class="logo">WORLD<span>TRACE</span></div>
-<div class="status">● WORLD PULSE</div>
+<div class="pulse">● WORLD PULSE</div>
 </header>
+
 <main>
-<h1>Explore the living world.</h1>
-<p>Discover what's happening around the planet.</p>
-<div class="filters">
-<button class="active" onclick="filter(this)">All</button>
-<button onclick="filter(this)">Technology</button>
-<button onclick="filter(this)">Science</button>
-<button onclick="filter(this)">Environment</button>
-<button onclick="filter(this)">Community</button>
+<div class="top">
+<div>
+<h1>See the world differently.</h1>
+<div class="subtitle">One planet. Millions of stories. Connected.</div>
 </div>
-<div id="map"></div>
-<div class="footer">WORLDTRACE · A new perspective on our planet.</div>
+<div class="live"><span class="dot"></span> GLOBAL EXPLORER</div>
+</div>
+
+<div class="layout">
+<section>
+<div class="globe-box">
+<div class="globe-tag">EARTH INTELLIGENCE / 3D</div>
+<div id="globeViz"></div>
+<div class="globe-bottom">WORLDTRACE · EXPLORE THE PLANET</div>
+</div>
+<div class="controls">
+<button onclick="resetGlobe()">◎ Reset View</button>
+<button onclick="toggleRotation()">Ⅱ Pause / Rotate</button>
+<button onclick="focusEvent(0)">⌖ Explore Earth</button>
+</div>
+</section>
+
+<aside class="side">
+<h2>World Signals</h2>
+<div class="muted">Explore sample locations around the planet</div>
+<div id="eventList"></div>
+<div class="info" id="details">
+<strong>Welcome to WORLDTRACE</strong>
+<p>Select a glowing point on the globe to explore its information.</p>
+</div>
+</aside>
+</div>
 </main>
-<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+
+<div class="footer">WORLDTRACE © 2026 · A LIVING MAP OF OUR WORLD</div>
+
 <script>
-const map = new maplibregl.Map({
-container:'map',
-style:'https://demotiles.maplibre.org/style.json',
-center:[20,20],
-zoom:1.5
-});
-map.addControl(new maplibregl.NavigationControl());
-function filter(button){
-document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
-button.classList.add('active');
-} 
-map.on('load', () => {
-  const signals = [
-    {
-      name: 'Erbil',
-      coordinates: [44.009, 36.191],
-      category: 'Community',
-      description: 'Explore community signals in Erbil.'
-    },
-    {
-      name: 'London',
-      coordinates: [-0.1276, 51.5072],
-      category: 'Technology',
-      description: 'Discover technology signals in London.'
-    },
-    {
-      name: 'Tokyo',
-      coordinates: [139.6917, 35.6895],
-      category: 'Science',
-      description: 'Explore science signals in Tokyo.'
-    },
-    {
-      name: 'New York',
-      coordinates: [-74.006, 40.7128],
-      category: 'Environment',
-      description: 'Discover environmental signals in New York.'
-    },
-    {
-      name: 'Nairobi',
-      coordinates: [36.8219, -1.2921],
-      category: 'Community',
-      description: 'Explore community signals in Nairobi.'
-    }
-  ];
+const signals=[
+{name:"Erbil, Iraq",lat:36.191,lon:44.009,category:"COMMUNITY",description:"Explore community activity and local discoveries in Erbil."},
+{name:"London, UK",lat:51.507,lon:-0.128,category:"TECHNOLOGY",description:"Explore technology developments and innovation."},
+{name:"Tokyo, Japan",lat:35.676,lon:139.650,category:"SCIENCE",description:"Discover scientific research and new ideas."},
+{name:"New York, USA",lat:40.713,lon:-74.006,category:"ENVIRONMENT",description:"Explore environmental information and initiatives."},
+{name:"Nairobi, Kenya",lat:-1.292,lon:36.822,category:"COMMUNITY",description:"Discover local projects and community activity."},
+{name:"São Paulo, Brazil",lat:-23.551,lon:-46.633,category:"TECHNOLOGY",description:"Explore technology and startup activity."}
+];
 
-  signals.forEach(signal => {
-    new maplibregl.Marker({color:'#28d7b0'})
-      .setLngLat(signal.coordinates)
-      .setPopup(
-        new maplibregl.Popup({offset:25})
-          .setHTML(
-            `<strong>${signal.name}</strong>
-             <p>${signal.category}</p>
-             <span>${signal.description}</span>`
-          )
-      )
-      .addTo(map);
-  });
+let rotation=true;
+let globe;
+
+function showSignal(d){
+document.getElementById('details').innerHTML=
+'<strong>'+d.name+'</strong><p>'+d.category+'</p><p>'+d.description+'</p><small style="color:#647d95">DEMO SIGNAL · NOT LIVE DATA</small>';
+}
+
+function focusEvent(i){
+const d=signals[i];
+if(!d)return;
+globe.pointOfView({lat:d.lat,lng:d.lon,altitude:1.7},1000);
+showSignal(d);
+}
+
+function resetGlobe(){
+globe.pointOfView({lat:20,lng:10,altitude:2.5},1000);
+}
+
+function toggleRotation(){
+rotation=!rotation;
+globe.controls().autoRotate=rotation;
+}
+
+const list=document.getElementById('eventList');
+signals.forEach((d,i)=>{
+const el=document.createElement('div');
+el.className='event';
+el.innerHTML='<div class="tag"><span class="dot"></span>'+d.category+'</div><div class="event-title">'+d.name+'</div><div class="event-meta">Sample location · Explore signal →</div>';
+el.onclick=()=>focusEvent(i);
+list.appendChild(el);
 });
 
+globe=Globe()(document.getElementById('globeViz'))
+.globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg')
+.bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+.backgroundColor('rgba(0,0,0,0)')
+.showAtmosphere(true)
+.atmosphereColor('#36bde8')
+.atmosphereAltitude(0.18)
+.pointsData(signals)
+.pointLat('lat')
+.pointLng('lon')
+.pointColor(()=> '#42e6c0')
+.pointAltitude(0.08)
+.pointRadius(0.35)
+.pointResolution(12)
+.onPointClick(showSignal)
+.labelsData(signals)
+.labelLat('lat')
+.labelLng('lon')
+.labelText('name')
+.labelSize(0.45)
+.labelDotRadius(0.25)
+.labelColor(()=> '#d9faff')
+.labelResolution(2);
+
+globe.pointOfView({lat:20,lng:10,altitude:2.5});
+globe.controls().autoRotate=true;
+globe.controls().autoRotateSpeed=0.35;
+globe.controls().enableDamping=true;
+
+window.addEventListener('resize',()=>{
+globe.width(document.getElementById('globeViz').clientWidth);
+});
 </script>
 </body>
 </html>
+
+   
