@@ -42,11 +42,13 @@ const C = {
   'South Africa':[-25.7,28.2],
   'Brazil':[-15.8,-47.9],
   'Argentina':[-34.6,-58.4],
-  'Mexico':[19.4,-99.1]
+  'Mexico':[19.4,-99.1],
+  'Qatar':[25.3,51.5]
 };
 
 const CACHE_TTL = 10 * 60 * 1000;
 const memoryCache = new Map();
+const translationCache = new Map();
 const inFlight = new Map();
 
 const RSS_SOURCES = [
@@ -77,10 +79,9 @@ const RSS_SOURCES = [
   }
 ];
 
-C.Qatar = [25.3,51.5];
-
 const ts = s => {
   const m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/.exec(s || '');
+
   return m
     ? Date.UTC(+m[1], m[2]-1, +m[3], +m[4], +m[5], +m[6])
     : 0;
@@ -105,17 +106,23 @@ function decodeXML(value) {
 
 function getXMLTag(xml, tag) {
   const safeTag = tag.replace(':', '\\:');
+
   const re = new RegExp(
     '<' + safeTag + '\\b[^>]*>([\\s\\S]*?)<\\/' + safeTag + '>',
     'i'
   );
+
   const match = xml.match(re);
+
   return match ? decodeXML(match[1]) : '';
 }
 
 function getFeedLink(block) {
   const normal = getXMLTag(block, 'link');
-  if (normal && /^https?:\/\//i.test(normal)) return normal;
+
+  if (normal && /^https?:\/\//i.test(normal)) {
+    return normal;
+  }
 
   const atom = block.match(
     /<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i
@@ -123,6 +130,118 @@ function getFeedLink(block) {
 
   return atom ? decodeXML(atom[1]) : normal;
 }
+
+/* ---------------------------------
+   Arabic news translation
+---------------------------------- */
+
+async function translateToArabic(text) {
+  const original = String(text || '').trim();
+
+  if (!original) return original;
+
+  // لا نعيد ترجمة العناوين العربية
+  if (/[\u0600-\u06FF]/.test(original)) {
+    return original;
+  }
+
+  // استخدام الترجمة المحفوظة
+  if (translationCache.has(original)) {
+    return translationCache.get(original);
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    const url =
+      'https://translate.googleapis.com/translate_a/single' +
+      '?client=gtx&sl=auto&tl=ar&dt=t&q=' +
+      encodeURIComponent(original.slice(0, 500));
+
+    const response = await fetch(url, {
+      signal:controller.signal,
+      headers:{
+        'User-Agent':'Mozilla/5.0 WorldTrace/1.0'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Translation status ' + response.status);
+    }
+
+    const data = await response.json();
+
+    const translated = Array.isArray(data[0])
+      ? data[0].map(part => part[0] || '').join('').trim()
+      : '';
+
+    if (!translated) {
+      throw new Error('Empty translation');
+    }
+
+    // حفظ الترجمة في الذاكرة
+    if (translationCache.size > 1500) {
+      translationCache.clear();
+    }
+
+    translationCache.set(original, translated);
+
+    return translated;
+
+  } catch (error) {
+    console.warn('WorldTrace translation error:', error.message);
+
+    // في حال فشل الترجمة نحتفظ بالعنوان الأصلي
+    return original;
+
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function translateNewsToArabic(data) {
+  const allItems = [];
+
+  (data.hubs || []).forEach(group => {
+    (group.items || []).forEach(item => {
+      allItems.push(item);
+    });
+  });
+
+  let index = 0;
+
+  async function worker() {
+    while (index < allItems.length) {
+      const current = index++;
+      const item = allItems[current];
+
+      const originalTitle = item.title || '';
+
+      const arabicTitle = await translateToArabic(originalTitle);
+
+      item.originalTitle = originalTitle;
+      item.title_ar = arabicTitle;
+      item.title = arabicTitle;
+    }
+  }
+
+  const workers = Array.from(
+    {length:8},
+    () => worker()
+  );
+
+  await Promise.all(workers);
+
+  return {
+    ...data,
+    language:'ar'
+  };
+}
+
+/* ---------------------------------
+   GDELT
+---------------------------------- */
 
 async function fetchGDELT(span) {
   const q =
@@ -139,7 +258,7 @@ async function fetchGDELT(span) {
 
   try {
     const r = await fetch(url, {
-      signal: controller.signal
+      signal:controller.signal
     });
 
     if (!r.ok) {
@@ -184,6 +303,10 @@ async function fetchGDELT(span) {
     clearTimeout(timeout);
   }
 }
+
+/* ---------------------------------
+   RSS
+---------------------------------- */
 
 async function fetchRSS(source) {
   const controller = new AbortController();
@@ -265,8 +388,8 @@ async function fetchRSSFallback() {
 
     items.forEach(item => {
       if (seen.has(item.url)) return;
-      seen.add(item.url);
 
+      seen.add(item.url);
       group.n++;
 
       if (group.items.length < 40) {
@@ -293,6 +416,10 @@ async function fetchRSSFallback() {
   };
 }
 
+/* ---------------------------------
+   Fetch and translate
+---------------------------------- */
+
 async function fetchNews(span) {
   let gdeltError;
 
@@ -300,7 +427,7 @@ async function fetchNews(span) {
     const result = await fetchGDELT(span);
 
     if (result.hubs.length > 0) {
-      return result;
+      return await translateNewsToArabic(result);
     }
 
     gdeltError = 'GDELT returned no country hubs';
@@ -311,8 +438,14 @@ async function fetchNews(span) {
 
   console.warn('WorldTrace GDELT fallback:', gdeltError);
 
-  return await fetchRSSFallback();
+  const fallback = await fetchRSSFallback();
+
+  return await translateNewsToArabic(fallback);
 }
+
+/* ---------------------------------
+   API handler
+---------------------------------- */
 
 module.exports = async (req, res) => {
   const span =
@@ -330,6 +463,7 @@ module.exports = async (req, res) => {
 
   if (cached && Date.now() - cached.time < CACHE_TTL) {
     res.setHeader('X-News-Source', 'memory-cache');
+
     return res.status(200).json(cached.data);
   }
 
@@ -342,6 +476,7 @@ module.exports = async (req, res) => {
           data,
           time:Date.now()
         });
+
         return data;
       });
 
