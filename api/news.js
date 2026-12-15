@@ -1,5 +1,8 @@
-// Vercel serverless function: /api/news
-// Fetches news from GDELT and groups it by the outlet's country.
+
+// WorldTrace - News API
+// Fetches GDELT news and groups articles by source country.
+// Includes request deduplication, caching and fallback.
+
 const C = {
   'United States':[38.9,-77],'United Kingdom':[51.5,-0.1],'Canada':[45.4,-75.7],'Australia':[-35.3,149.1],'New Zealand':[-41.3,174.8],
   'Ireland':[53.3,-6.3],'India':[28.6,77.2],'Pakistan':[33.7,73],'Bangladesh':[23.8,90.4],'Sri Lanka':[6.9,79.9],'Nepal':[27.7,85.3],
@@ -18,33 +21,145 @@ const C = {
   'Brazil':[-15.8,-47.9],'Argentina':[-34.6,-58.4],'Chile':[-33.4,-70.7],'Colombia':[4.7,-74.1],'Peru':[-12,-77],'Venezuela':[10.5,-66.9],
   'Mexico':[19.4,-99.1],'Cuba':[23.1,-82.4]
 };
+
 const ts = s => {
   const m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/.exec(s || '');
-  return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : 0;
+  return m
+    ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6])
+    : 0;
 };
 
-module.exports = async (req, res) => {
+// Cache is kept in memory while the serverless instance remains warm.
+const memoryCache = new Map();
+const inFlight = new Map();
+
+const CACHE_TTL = 10 * 60 * 1000;
+
+async function fetchNews(span) {
+  const q = '(war OR conflict OR election OR economy OR protest OR climate OR technology OR energy) sourcelang:english';
+
+  const url =
+    'https://api.gdeltproject.org/api/v2/doc/doc?query=' +
+    encodeURIComponent(q) +
+    '&mode=artlist&maxrecords=250&format=json&sort=datedesc&timespan=' +
+    span;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+
   try {
-    const span = req.query && req.query.range === 'week' ? '7d' : '24h';
-    const q = '(war OR conflict OR election OR economy OR protest OR climate OR technology OR energy) sourcelang:english';
-    const url = 'https://api.gdeltproject.org/api/v2/doc/doc?query=' + encodeURIComponent(q) +
-      '&mode=artlist&maxrecords=250&format=json&sort=datedesc&timespan=' + span;
-    const r = await fetch(url);
-    if (!r.ok) throw new Error('GDELT status ' + r.status);
-    const text = await r.text();
+    const r = await fetch(url, { signal: controller.signal });
+
+    if (!r.ok) {
+      throw new Error('GDELT status ' + r.status);
+    }
+
+    const raw = await r.text();
     let d;
-    try { d = JSON.parse(text); } catch (e) { throw new Error('GDELT returned non-JSON'); }
+
+    try {
+      d = JSON.parse(raw);
+    } catch {
+      throw new Error('GDELT returned non-JSON');
+    }
+
     const by = {};
+
     (d.articles || []).forEach(a => {
-      const c = C[a.sourcecountry];
-      if (!c) return;
-      const g = by[a.sourcecountry] || (by[a.sourcecountry] = { country: a.sourcecountry, lat: c[0], lon: c[1], n: 0, items: [] });
+      const coords = C[a.sourcecountry];
+      if (!coords) return;
+
+      const country = a.sourcecountry;
+
+      const g = by[country] || (by[country] = {
+        country,
+        lat: coords[0],
+        lon: coords[1],
+        n: 0,
+        items: []
+      });
+
       g.n++;
-      if (g.items.length < 5) g.items.push({ title: a.title, url: a.url, domain: a.domain, time: ts(a.seendate) });
+
+      if (g.items.length < 5) {
+        g.items.push({
+          title: a.title,
+          url: a.url,
+          domain: a.domain,
+          time: ts(a.seendate)
+        });
+      }
     });
-    res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=1200');
-    res.status(200).json({ hubs: Object.values(by) });
+
+    return { hubs: Object.values(by) };
+
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+module.exports = async (req, res) => {
+  const span = req.query && req.query.range === 'week'
+    ? '7d'
+    : '24h';
+
+  const cacheKey = span;
+  const cached = memoryCache.get(cacheKey);
+
+  res.setHeader(
+    'Cache-Control',
+    's-maxage=600, stale-while-revalidate=1200'
+  );
+
+  // Return fresh cached data without contacting GDELT.
+  if (cached && Date.now() - cached.time < CACHE_TTL) {
+    res.setHeader('X-News-Source', 'memory-cache');
+    return res.status(200).json(cached.data);
+  }
+
+  try {
+    // Reuse an existing request if another request is already running.
+    let request = inFlight.get(cacheKey);
+
+    if (!request) {
+      request = fetchNews(span).then(data => {
+        memoryCache.set(cacheKey, {
+          data,
+          time: Date.now()
+        });
+        return data;
+      });
+
+      inFlight.set(cacheKey, request);
+    }
+
+    const data = await request;
+
+    res.setHeader('X-News-Source', 'gdelt');
+    return res.status(200).json(data);
+
   } catch (e) {
-    res.status(502).json({ error: String(e.message || e) });
+    console.error('WorldTrace news error:', e);
+
+    // If GDELT fails, return the last successful result if available.
+    if (cached && cached.data) {
+      res.setHeader('X-News-Source', 'stale-cache');
+
+      return res.status(200).json({
+        ...cached.data,
+        cached: true,
+        cachedAt: new Date(cached.time).toISOString()
+      });
+    }
+
+    res.setHeader('Retry-After', '600');
+
+    return res.status(503).json({
+      error: String(e.message || e),
+      hubs: []
+    });
+
+  } finally {
+    inFlight.delete(cacheKey);
   }
 };
