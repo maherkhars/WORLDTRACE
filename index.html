@@ -11,8 +11,18 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style> .newsbar-track {
-  animation-duration: 180s !important;
+  animation-duration: 300s !important;
   animation-timing-function: linear !important;
+  animation-iteration-count: infinite !important;
+  direction: ltr !important;
+}
+
+html[lang="ar"] .newsbar-track {
+  animation-direction: reverse !important;
+}
+
+.newsbar:hover .newsbar-track {
+  animation-play-state: paused !important;
 }
 
 .newsbar:hover .newsbar-track {
