@@ -140,34 +140,28 @@ async function translateToArabic(text) {
 
   if (!original) return original;
 
-  // لا نعيد ترجمة العناوين العربية
   if (/[\u0600-\u06FF]/.test(original)) {
     return original;
   }
 
-  // استخدام الترجمة المحفوظة
   if (translationCache.has(original)) {
     return translationCache.get(original);
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
+  const hasArabic = value =>
+    /[\u0600-\u06FF]/.test(value || '');
 
+  // المحاولة الأولى: Google Translate
   try {
     const url =
       'https://translate.googleapis.com/translate_a/single' +
-      '?client=gtx&sl=auto&tl=ar&dt=t&q=' +
+      '?client=gtx&sl=en&tl=ar&dt=t&q=' +
       encodeURIComponent(original.slice(0, 500));
 
-    const response = await fetch(url, {
-      signal:controller.signal,
-      headers:{
-        'User-Agent':'Mozilla/5.0 WorldTrace/1.0'
-      }
-    });
+    const response = await fetch(url);
 
     if (!response.ok) {
-      throw new Error('Translation status ' + response.status);
+      throw new Error('Google status ' + response.status);
     }
 
     const data = await response.json();
@@ -176,9 +170,54 @@ async function translateToArabic(text) {
       ? data[0].map(part => part[0] || '').join('').trim()
       : '';
 
-    if (!translated) {
-      throw new Error('Empty translation');
+    if (hasArabic(translated)) {
+      translationCache.set(original, translated);
+      return translated;
     }
+
+    throw new Error('Google returned no Arabic text');
+
+  } catch (googleError) {
+    console.warn('Google translation failed:', googleError.message);
+  }
+
+  // المحاولة الثانية: MyMemory
+  try {
+    const url =
+      'https://api.mymemory.translated.net/get?q=' +
+      encodeURIComponent(original.slice(0, 450)) +
+      '&langpair=en|ar';
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error('MyMemory status ' + response.status);
+    }
+
+    const data = await response.json();
+
+    const translated = decodeXML(
+      data.responseData?.translatedText || ''
+    );
+
+    if (
+      data.responseStatus === 200 &&
+      hasArabic(translated)
+    ) {
+      translationCache.set(original, translated);
+      return translated;
+    }
+
+    throw new Error('MyMemory returned no valid Arabic translation');
+
+  } catch (error) {
+    console.error('All translation services failed:', error.message);
+  }
+
+  return original;
+}
+
+
 
     // حفظ الترجمة في الذاكرة
     if (translationCache.size > 1500) {
