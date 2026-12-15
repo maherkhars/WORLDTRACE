@@ -53,7 +53,56 @@ map.addControl(new maplibregl.NavigationControl());
 function filter(button){
 document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
 button.classList.add('active');
-}
+} 
+map.on('load', () => {
+  const signals = [
+    {
+      name: 'Erbil',
+      coordinates: [44.009, 36.191],
+      category: 'Community',
+      description: 'Explore community signals in Erbil.'
+    },
+    {
+      name: 'London',
+      coordinates: [-0.1276, 51.5072],
+      category: 'Technology',
+      description: 'Discover technology signals in London.'
+    },
+    {
+      name: 'Tokyo',
+      coordinates: [139.6917, 35.6895],
+      category: 'Science',
+      description: 'Explore science signals in Tokyo.'
+    },
+    {
+      name: 'New York',
+      coordinates: [-74.006, 40.7128],
+      category: 'Environment',
+      description: 'Discover environmental signals in New York.'
+    },
+    {
+      name: 'Nairobi',
+      coordinates: [36.8219, -1.2921],
+      category: 'Community',
+      description: 'Explore community signals in Nairobi.'
+    }
+  ];
+
+  signals.forEach(signal => {
+    new maplibregl.Marker({color:'#28d7b0'})
+      .setLngLat(signal.coordinates)
+      .setPopup(
+        new maplibregl.Popup({offset:25})
+          .setHTML(
+            `<strong>${signal.name}</strong>
+             <p>${signal.category}</p>
+             <span>${signal.description}</span>`
+          )
+      )
+      .addTo(map);
+  });
+});
+
 </script>
 </body>
 </html>
