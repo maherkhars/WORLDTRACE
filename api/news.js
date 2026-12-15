@@ -49,6 +49,36 @@ const CACHE_TTL = 10 * 60 * 1000;
 const memoryCache = new Map();
 const inFlight = new Map();
 
+const RSS_SOURCES = [
+  {
+    name:'DW',
+    country:'Germany',
+    url:'https://rss.dw.com/rdf/rss-en-all'
+  },
+  {
+    name:'BBC',
+    country:'United Kingdom',
+    url:'https://feeds.bbci.co.uk/news/world/rss.xml'
+  },
+  {
+    name:'Al Jazeera',
+    country:'Qatar',
+    url:'https://www.aljazeera.com/xml/rss/all.xml'
+  },
+  {
+    name:'France 24',
+    country:'France',
+    url:'https://www.france24.com/en/rss'
+  },
+  {
+    name:'NPR',
+    country:'United States',
+    url:'https://feeds.npr.org/1004/rss.xml'
+  }
+];
+
+C.Qatar = [25.3,51.5];
+
 const ts = s => {
   const m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/.exec(s || '');
   return m
@@ -83,6 +113,17 @@ function getXMLTag(xml, tag) {
   return match ? decodeXML(match[1]) : '';
 }
 
+function getFeedLink(block) {
+  const normal = getXMLTag(block, 'link');
+  if (normal && /^https?:\/\//i.test(normal)) return normal;
+
+  const atom = block.match(
+    /<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i
+  );
+
+  return atom ? decodeXML(atom[1]) : normal;
+}
+
 async function fetchGDELT(span) {
   const q =
     '(war OR conflict OR election OR economy OR protest OR climate OR technology OR energy) sourcelang:english';
@@ -109,34 +150,34 @@ async function fetchGDELT(span) {
     const by = {};
 
     (data.articles || []).forEach(a => {
-      const coords = C[a.sourcecountry];
-      if (!coords) return;
-
       const country = a.sourcecountry;
+      const coords = C[country];
+
+      if (!coords || !a.url || !a.title) return;
 
       const group = by[country] || (by[country] = {
         country,
-        lat: coords[0],
-        lon: coords[1],
-        n: 0,
-        items: []
+        lat:coords[0],
+        lon:coords[1],
+        n:0,
+        items:[]
       });
 
       group.n++;
 
-      if (group.items.length < 5) {
+      if (group.items.length < 20) {
         group.items.push({
-          title: a.title,
-          url: a.url,
-          domain: a.domain,
-          time: ts(a.seendate)
+          title:a.title,
+          url:a.url,
+          domain:a.domain || 'GDELT',
+          time:ts(a.seendate)
         });
       }
     });
 
     return {
-      hubs: Object.values(by),
-      source: 'GDELT'
+      hubs:Object.values(by),
+      source:'GDELT'
     };
 
   } finally {
@@ -144,66 +185,112 @@ async function fetchGDELT(span) {
   }
 }
 
-async function fetchDW() {
-  const url = 'https://rss.dw.com/rdf/rss-en-all';
-
+async function fetchRSS(source) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), 12000);
 
   try {
-    const r = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        'User-Agent': 'WorldTrace/1.0'
+    const r = await fetch(source.url, {
+      signal:controller.signal,
+      headers:{
+        'User-Agent':'WorldTrace/1.0'
       }
     });
 
     if (!r.ok) {
-      throw new Error('DW RSS status ' + r.status);
+      throw new Error(source.name + ' RSS status ' + r.status);
     }
 
     const xml = await r.text();
 
-    if (!xml.includes('<item')) {
-      throw new Error('DW RSS returned no articles');
-    }
+    const blocks =
+      xml.match(/<item\b[\s\S]*?<\/item>/gi) ||
+      xml.match(/<entry\b[\s\S]*?<\/entry>/gi) ||
+      [];
 
-    const blocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
-
-    const items = blocks.slice(0, 40).map(block => {
+    const items = blocks.map(block => {
       const title = getXMLTag(block, 'title');
-      const link = getXMLTag(block, 'link');
+      const link = getFeedLink(block);
 
       const date =
+        getXMLTag(block, 'pubDate') ||
         getXMLTag(block, 'dc:date') ||
-        getXMLTag(block, 'pubDate');
+        getXMLTag(block, 'published') ||
+        getXMLTag(block, 'updated');
 
       return {
         title,
-        url: link,
-        domain: 'dw.com',
-        time: date ? Date.parse(date) || 0 : 0
+        url:link,
+        domain:source.name,
+        time:date ? (Date.parse(date) || 0) : 0
       };
-    }).filter(item => item.title && item.url);
-
-    if (!items.length) {
-      throw new Error('DW RSS contained no usable articles');
-    }
+    }).filter(item =>
+      item.title &&
+      /^https?:\/\//i.test(item.url || '')
+    );
 
     return {
-      hubs: [{
-        country: 'Germany',
-        lat: 52.5,
-        lon: 13.4,
-        n: items.length,
-        items: items.slice(0, 5)
-      }],
-      source: 'DW RSS'
+      source,
+      items
     };
 
   } finally {
     clearTimeout(timeout);
   }
+}
+
+async function fetchRSSFallback() {
+  const results = await Promise.allSettled(
+    RSS_SOURCES.map(fetchRSS)
+  );
+
+  const by = {};
+  const seen = new Set();
+
+  results.forEach(result => {
+    if (result.status !== 'fulfilled') return;
+
+    const {source, items} = result.value;
+    const coords = C[source.country];
+
+    if (!coords) return;
+
+    const group = by[source.country] || (by[source.country] = {
+      country:source.country,
+      lat:coords[0],
+      lon:coords[1],
+      n:0,
+      items:[]
+    });
+
+    items.forEach(item => {
+      if (seen.has(item.url)) return;
+      seen.add(item.url);
+
+      group.n++;
+
+      if (group.items.length < 40) {
+        group.items.push(item);
+      }
+    });
+  });
+
+  const hubs = Object.values(by)
+    .filter(group => group.items.length > 0);
+
+  if (!hubs.length) {
+    throw new Error('All international RSS sources failed');
+  }
+
+  hubs.forEach(group => {
+    group.items.sort((a,b) => b.time - a.time);
+  });
+
+  return {
+    hubs,
+    source:'International RSS',
+    fallback:true
+  };
 }
 
 async function fetchNews(span) {
@@ -224,12 +311,7 @@ async function fetchNews(span) {
 
   console.warn('WorldTrace GDELT fallback:', gdeltError);
 
-  const backup = await fetchDW();
-
-  return {
-    ...backup,
-    fallback: true
-  };
+  return await fetchRSSFallback();
 }
 
 module.exports = async (req, res) => {
@@ -246,7 +328,6 @@ module.exports = async (req, res) => {
     's-maxage=600, stale-while-revalidate=1200'
   );
 
-  // Serve fresh cached data
   if (cached && Date.now() - cached.time < CACHE_TTL) {
     res.setHeader('X-News-Source', 'memory-cache');
     return res.status(200).json(cached.data);
@@ -259,7 +340,7 @@ module.exports = async (req, res) => {
       request = fetchNews(span).then(data => {
         memoryCache.set(cacheKey, {
           data,
-          time: Date.now()
+          time:Date.now()
         });
         return data;
       });
@@ -279,22 +360,21 @@ module.exports = async (req, res) => {
   } catch (error) {
     console.error('WorldTrace news error:', error);
 
-    // Serve previous successful data if both sources fail
     if (cached && cached.data) {
       res.setHeader('X-News-Source', 'stale-cache');
 
       return res.status(200).json({
         ...cached.data,
-        cached: true,
-        cachedAt: new Date(cached.time).toISOString()
+        cached:true,
+        cachedAt:new Date(cached.time).toISOString()
       });
     }
 
     res.setHeader('Retry-After', '600');
 
     return res.status(503).json({
-      error: String(error.message || error),
-      hubs: []
+      error:String(error.message || error),
+      hubs:[]
     });
 
   } finally {
