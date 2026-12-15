@@ -52,6 +52,7 @@
 
     const style = document.createElement("style");
     style.id = "wt-people-style";
+
     style.textContent = `
       #wt-people-panel {
         position:fixed;z-index:9999;right:16px;bottom:18px;
@@ -63,41 +64,65 @@
         box-shadow:0 12px 40px #0008;
         backdrop-filter:blur(14px);
       }
+
       #wt-people-panel * {box-sizing:border-box}
       #wt-people-panel h3 {margin:0 0 5px;font-size:17px}
       #wt-people-panel p {color:#9eafb9;margin:0 0 13px;font-size:12px}
-      #wt-people-panel input,#wt-people-panel select {
+
+      #wt-people-panel input,
+      #wt-people-panel select {
         width:100%;padding:11px;margin:5px 0 10px;
-        color:#fff;background:#17232e;border:1px solid #344653;
-        border-radius:8px;font-size:14px;
+        color:#fff;background:#17232e;
+        border:1px solid #344653;border-radius:8px;
+        font-size:14px;
       }
-      #wt-people-panel button,#wt-open-panel {
+
+      #wt-people-panel button,
+      #wt-open-panel {
         border:0;border-radius:8px;padding:10px 13px;
         cursor:pointer;font-weight:600;
       }
-      #wt-join {background:#b8e5d2;color:#10231d;width:100%}
-      #wt-hide {background:#263744;color:#dce8ee;width:100%;margin-top:8px}
-      #wt-status {font-size:12px;color:#9fb4bd;margin-top:9px}
-      #wt-people-count {font-size:12px;color:#b8e5d2;margin-bottom:12px}
+
+      #wt-join {
+        background:#b8e5d2;color:#10231d;width:100%;
+      }
+
+      #wt-hide {
+        background:#263744;color:#dce8ee;
+        width:100%;margin-top:8px;
+      }
+
+      #wt-status {
+        font-size:12px;color:#9fb4bd;margin-top:9px;
+      }
+
+      #wt-people-count {
+        font-size:12px;color:#b8e5d2;margin-bottom:12px;
+      }
+
       #wt-open-panel {
         display:none;position:fixed;z-index:9998;
-        right:16px;bottom:18px;background:#b8e5d2;
-        color:#10231d;
+        right:16px;bottom:18px;
+        background:#b8e5d2;color:#10231d;
       }
+
       #wt-person-card {
-        display:none;position:fixed;z-index:10000;left:50%;
-        top:50%;transform:translate(-50%,-50%);
+        display:none;position:fixed;z-index:10000;
+        left:50%;top:50%;transform:translate(-50%,-50%);
         width:min(280px,calc(100vw - 40px));
         padding:18px;background:#101b25;color:white;
         border:1px solid #49616c;border-radius:14px;
         box-shadow:0 15px 50px #000a;text-align:center;
         font-family:Arial,sans-serif;
       }
+
       #wt-person-card .avatar {font-size:38px}
+
       #wt-person-card button {
         margin-top:12px;background:#263744;color:white;
         padding:9px 20px;border:0;border-radius:8px;
       }
+
       .wt-avatar-marker {
         width:38px;height:38px;border-radius:50%;
         background:#152b31;border:2px solid #b8e5d2;
@@ -105,15 +130,20 @@
         font-size:21px;box-shadow:0 0 16px #78d7b877;
         cursor:pointer;
       }
+
       .wt-avatar-wrap {
         display:flex;flex-direction:column;
         align-items:center;gap:3px;
+        pointer-events:auto;
+        transform:translate(-50%,-50%);
       }
+
       .wt-avatar-name {
-        color:white;background:#101b25dd;border-radius:5px;
-        padding:2px 5px;font:10px Arial,sans-serif;
-        white-space:nowrap;
+        color:white;background:#101b25dd;
+        border-radius:5px;padding:2px 5px;
+        font:10px Arial,sans-serif;white-space:nowrap;
       }
+
       @media(max-width:600px) {
         #wt-people-panel {
           right:10px;bottom:10px;
@@ -122,6 +152,7 @@
         #wt-open-panel {right:10px;bottom:10px}
       }
     `;
+
     document.head.appendChild(style);
   }
 
@@ -130,6 +161,7 @@
 
     const panel = document.createElement("section");
     panel.id = "wt-people-panel";
+
     panel.innerHTML = `
       <h3>People on WorldTrace</h3>
       <p>Meet people exploring the world.</p>
@@ -144,6 +176,7 @@
       <button id="wt-hide">Hide my character</button>
       <div id="wt-status">Choose a city to get started.</div>
     `;
+
     document.body.appendChild(panel);
 
     const openButton = document.createElement("button");
@@ -158,26 +191,28 @@
 
     const card = document.createElement("div");
     card.id = "wt-person-card";
+
     card.innerHTML = `
       <div class="avatar" id="wt-card-avatar"></div>
       <h3 id="wt-card-name"></h3>
       <p id="wt-card-city"></p>
       <button id="wt-card-close">Close</button>
     `;
+
     document.body.appendChild(card);
 
     document.getElementById("wt-city-search")
-      .addEventListener("input",renderCities);
+      .addEventListener("input", renderCities);
 
     document.getElementById("wt-join")
-      .addEventListener("click",join);
+      .addEventListener("click", join);
 
     document.getElementById("wt-hide")
-      .addEventListener("click",hide);
+      .addEventListener("click", hide);
 
     document.getElementById("wt-card-close")
-      .addEventListener("click",()=>{
-        card.style.display="none";
+      .addEventListener("click", () => {
+        card.style.display = "none";
       });
 
     renderCities();
@@ -205,53 +240,55 @@
 
   async function connect() {
     if (!window.supabase) {
-      await new Promise((resolve,reject)=>{
+      await new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-        script.onload=resolve;
-        script.onerror=()=>reject(new Error("Supabase library failed to load"));
+        script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        script.onload = resolve;
+        script.onerror = () => reject(
+          new Error("Supabase library failed to load")
+        );
         document.head.appendChild(script);
       });
     }
 
-    db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let {data,error}=await db.auth.getSession();
-    if(error) throw error;
+    let {data,error} = await db.auth.getSession();
+    if (error) throw error;
 
-    if(!data.session){
-      const result=await db.auth.signInAnonymously();
-      if(result.error) throw result.error;
-      data={session:result.data.session};
+    if (!data.session) {
+      const result = await db.auth.signInAnonymously();
+      if (result.error) throw result.error;
+      data = {session:result.data.session};
     }
 
-    if(!data.session) throw new Error("No authenticated session");
+    if (!data.session) throw new Error("No authenticated session");
 
-    currentUser=data.session.user;
+    currentUser = data.session.user;
   }
 
   async function join() {
-    const button=document.getElementById("wt-join");
+    const button = document.getElementById("wt-join");
 
     try {
-      if(!currentUser) throw new Error("User is not connected");
+      if (!currentUser) throw new Error("User is not connected");
 
-      const name=document.getElementById("wt-name").value.trim();
-      const avatarIndex=Number(document.getElementById("wt-avatar").value);
-      const cityIndex=Number(document.getElementById("wt-city").value);
-      const city=CITIES[cityIndex];
+      const name = document.getElementById("wt-name").value.trim();
+      const avatarIndex = Number(document.getElementById("wt-avatar").value);
+      const cityIndex = Number(document.getElementById("wt-city").value);
+      const city = CITIES[cityIndex];
 
-      if(!name) return status("Please choose a nickname.");
-      if(!city) return status("Please select a city.");
+      if (!name) return status("Please choose a nickname.");
+      if (!city) return status("Please select a city.");
 
-      button.disabled=true;
-      button.textContent="Joining...";
+      button.disabled = true;
+      button.textContent = "Joining...";
       status("Joining WorldTrace...");
 
-      const profile={
+      const profile = {
         user_id:currentUser.id,
         display_name:name,
-        avatar:AVATARS[avatarIndex]||AVATARS[0],
+        avatar:AVATARS[avatarIndex] || AVATARS[0],
         city:city[0],
         country:city[1],
         latitude:city[2],
@@ -260,119 +297,125 @@
         last_seen:new Date().toISOString()
       };
 
-      const {error}=await db
+      const {error} = await db
         .from("worldtrace_users")
-        .upsert(profile,{onConflict:"user_id"});
+        .upsert(profile, {onConflict:"user_id"});
 
-      if(error) throw error;
+      if (error) throw error;
 
-      isJoined=true;
+      isJoined = true;
 
-      // Close the panel only after the profile is saved.
-      document.getElementById("wt-people-panel").style.display="none";
-      document.getElementById("wt-open-panel").style.display="block";
+      document.getElementById("wt-people-panel").style.display = "none";
+      document.getElementById("wt-open-panel").style.display = "block";
 
       status("Your character is now on the globe.");
 
       await loadPeople();
 
     } catch(error) {
-      console.error("WorldTrace join error:",error);
+      console.error("WorldTrace join error:", error);
       status(error.message || "Could not join. Please try again.");
     } finally {
-      button.disabled=false;
-      button.textContent="Join the globe";
+      button.disabled = false;
+      button.textContent = "Join the globe";
     }
   }
 
   async function hide() {
-    if(!currentUser) return;
+    if (!currentUser) return;
 
     try {
-      const {error}=await db
+      const {error} = await db
         .from("worldtrace_users")
         .update({is_visible:false})
-        .eq("user_id",currentUser.id);
+        .eq("user_id", currentUser.id);
 
-      if(error) throw error;
+      if (error) throw error;
 
-      isJoined=false;
+      isJoined = false;
       status("Your character is hidden.");
 
       await loadPeople();
 
     } catch(error) {
-      console.error("WorldTrace hide error:",error);
+      console.error("WorldTrace hide error:", error);
       status("Could not hide your character.");
     }
   }
 
   async function loadPeople() {
-    if(!db) return;
+    if (!db) return;
 
-    const cutoff=new Date(Date.now()-5*60*1000).toISOString();
+    const cutoff = new Date(Date.now() - 5 * 60 * 1000).toISOString();
 
-    const {data,error}=await db
+    const {data,error} = await db
       .from("worldtrace_users")
       .select("user_id,display_name,avatar,city,country,latitude,longitude,last_seen")
-      .eq("is_visible",true)
-      .gt("last_seen",cutoff);
+      .eq("is_visible", true)
+      .gt("last_seen", cutoff);
 
-    if(error) {
-      console.error("WorldTrace people error:",error);
+    if (error) {
+      console.error("WorldTrace people error:", error);
       return;
     }
 
-    people=data||[];
+    people = (data || []).filter(person =>
+      Number.isFinite(Number(person.latitude)) &&
+      Number.isFinite(Number(person.longitude))
+    );
+
     updateCount();
     updateGlobe();
   }
 
   function updateCount() {
-    const el=document.getElementById("wt-people-count");
-    if(el) el.textContent=`${people.length} active recently`;
+    const el = document.getElementById("wt-people-count");
+    if (el) el.textContent = `${people.length} active recently`;
   }
 
   function showPerson(person) {
-    document.getElementById("wt-card-avatar").textContent=person.avatar;
-    document.getElementById("wt-card-name").textContent=person.display_name;
-    document.getElementById("wt-card-city").textContent=
+    document.getElementById("wt-card-avatar").textContent = person.avatar;
+    document.getElementById("wt-card-name").textContent = person.display_name;
+    document.getElementById("wt-card-city").textContent =
       `${person.city}, ${person.country} · City-level location`;
 
-    document.getElementById("wt-person-card").style.display="block";
+    document.getElementById("wt-person-card").style.display = "block";
   }
 
+  // Draw avatars at their real latitude and longitude on the globe.
   function updateGlobe() {
-    if(!globeInstance) return;
+    if (!globeInstance) return;
 
-    const markers=people.map(person=>({
+    const markers = people.map(person => ({
       ...person,
-      lat:person.latitude,
-      lng:person.longitude
+      lat: Number(person.latitude),
+      lng: Number(person.longitude)
     }));
 
     globeInstance
       .htmlElementsData(markers)
-      .htmlLat(d=>d.lat)
-      .htmlLng(d=>d.lng)
-      .htmlAltitude(0.015)
-      .htmlElement(d=>{
-        const wrap=document.createElement("div");
-        wrap.className="wt-avatar-wrap";
+      .htmlLat(person => person.lat)
+      .htmlLng(person => person.lng)
+      .htmlAltitude(0.025)
+      .htmlTransitionDuration(0)
+      .htmlElement(person => {
+        const wrap = document.createElement("div");
+        wrap.className = "wt-avatar-wrap";
 
-        const avatar=document.createElement("div");
-        avatar.className="wt-avatar-marker";
-        avatar.textContent=d.avatar;
+        const avatar = document.createElement("div");
+        avatar.className = "wt-avatar-marker";
+        avatar.textContent = person.avatar || "🧑‍🚀";
 
-        const label=document.createElement("div");
-        label.className="wt-avatar-name";
-        label.textContent=d.display_name;
+        const label = document.createElement("div");
+        label.className = "wt-avatar-name";
+        label.textContent = person.display_name || "Explorer";
 
-        wrap.append(avatar,label);
+        wrap.appendChild(avatar);
+        wrap.appendChild(label);
 
-        wrap.addEventListener("click",event=>{
+        wrap.addEventListener("click", event => {
           event.stopPropagation();
-          showPerson(d);
+          showPerson(person);
         });
 
         return wrap;
@@ -380,29 +423,34 @@
   }
 
   function subscribe() {
-    if(peopleChannel) db.removeChannel(peopleChannel);
+    if (peopleChannel) {
+      db.removeChannel(peopleChannel);
+    }
 
-    peopleChannel=db
+    peopleChannel = db
       .channel("worldtrace-people")
       .on(
         "postgres_changes",
-        {event:"*",schema:"public",table:"worldtrace_users"},
-        ()=>loadPeople()
+        {event:"*", schema:"public", table:"worldtrace_users"},
+        () => loadPeople()
       )
       .subscribe();
   }
 
   async function beat() {
-    if(!currentUser || !db) return;
+    if (!currentUser || !db) return;
 
     try {
-      await db
+      const {error} = await db
         .from("worldtrace_users")
         .update({last_seen:new Date().toISOString()})
-        .eq("user_id",currentUser.id)
-        .eq("is_visible",true);
+        .eq("user_id", currentUser.id)
+        .eq("is_visible", true);
+
+      if (error) console.error("WorldTrace heartbeat error:", error);
+
     } catch(error) {
-      console.error("WorldTrace heartbeat error:",error);
+      console.error("WorldTrace heartbeat error:", error);
     }
   }
 
@@ -417,57 +465,60 @@
       await loadPeople();
       subscribe();
 
-      heartbeat=setInterval(beat,60000);
+      if (heartbeat) clearInterval(heartbeat);
+      heartbeat = setInterval(beat, 60000);
 
-      const {data,error}=await db
+      const {data,error} = await db
         .from("worldtrace_users")
-        .select("display_name,avatar,city")
-        .eq("user_id",currentUser.id)
+        .select("display_name,avatar,city,is_visible")
+        .eq("user_id", currentUser.id)
         .maybeSingle();
 
-      if(error) throw error;
+      if (error) throw error;
 
-      if(data) {
-        isJoined=true;
-        document.getElementById("wt-name").value=data.display_name||"";
-        document.getElementById("wt-avatar").value=
-          Math.max(0,AVATARS.indexOf(data.avatar));
-        const cityIndex=CITIES.findIndex(c=>c[0]===data.city);
-        if(cityIndex>=0) {
-          document.getElementById("wt-city").value=String(cityIndex);
+      if (data) {
+        isJoined = !!data.is_visible;
+
+        document.getElementById("wt-name").value =
+          data.display_name || "";
+
+        document.getElementById("wt-avatar").value =
+          Math.max(0, AVATARS.indexOf(data.avatar));
+
+        const cityIndex = CITIES.findIndex(c => c[0] === data.city);
+
+        if (cityIndex >= 0) {
+          document.getElementById("wt-city").value = String(cityIndex);
         }
 
-        const {data:profile}=await db
-          .from("worldtrace_users")
-          .select("is_visible")
-          .eq("user_id",currentUser.id)
-          .maybeSingle();
-
-        if(profile && profile.is_visible) {
-          document.getElementById("wt-people-panel").style.display="none";
-          document.getElementById("wt-open-panel").style.display="block";
+        if (data.is_visible) {
+          document.getElementById("wt-people-panel").style.display = "none";
+          document.getElementById("wt-open-panel").style.display = "block";
           status("Connected. Your character is on the globe.");
         } else {
           status("Your character is hidden. Join again to appear.");
         }
+
       } else {
         status("Connected. Choose your city to join.");
       }
 
     } catch(error) {
-      console.error("WorldTrace connection error:",error);
+      console.error("WorldTrace connection error:", error);
       status(error.message || "Connection failed. Check your Supabase settings.");
     }
   }
 
-  window.worldTraceAttachGlobe=function(globe) {
-    globeInstance=globe;
+  // The main index.html calls this after creating the Globe instance.
+  window.worldTraceAttachGlobe = function(globe) {
+    globeInstance = globe;
     updateGlobe();
   };
 
-  if(document.readyState==="loading") {
-    document.addEventListener("DOMContentLoaded",start);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
   } else {
     start();
   }
+
 })();
