@@ -68,7 +68,6 @@ html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
 .dn{color:#ff8a8a;font-style:normal}
 .tk-src{font-size:10px;color:var(--muted)}
 
-/* GLOBAL NEWS TICKER */
 .newsbar{display:flex;align-items:center;min-height:54px;margin:0 0 20px;background:#0d1418;border:1px solid #263832;overflow:hidden;border-radius:3px;direction:ltr}
 .newsbar-label{flex-shrink:0;display:flex;align-items:center;gap:9px;padding:0 16px;height:54px;background:#14211f;border-inline-end:1px solid #34443e;color:#83c9b6;font-size:10px;letter-spacing:1.5px;direction:ltr}
 .live-dot{width:7px;height:7px;flex-shrink:0;background:#7fe0a0;border-radius:50%;box-shadow:0 0 9px #7fe0a0}
@@ -81,6 +80,7 @@ html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
 .news-headline{white-space:nowrap;unicode-bidi:plaintext}
 .newsbar-empty{color:#84919a;padding:15px;font-size:11px;white-space:nowrap}
 @keyframes newsScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
 @media(max-width:850px){
  header{padding:10px 16px;flex-wrap:wrap;gap:8px}
  .badge{font-size:9px}
@@ -221,13 +221,14 @@ let range='day',parts={base:[],crypto:[],news:[]},bootId=0;
 let CRYPTO=null,DATA=[],cat=null,query='',activeId=null;
 let rotating=!reduce,globe=null;
 
+/* Corrected description function */
 const subOf=d=>
  d.kind==='q'
  ?(lang==='ar'?'القوة '+d.mag+'، العمق '+d.depth+' كم.':'Magnitude '+d.mag+', depth '+d.depth+' km.')
  :d.kind==='c'
  ?(lang==='ar'?'أكبر منصة: '+d.top+' · عدد المنصات: '+d.n+' · حجم 24 ساعة ≈ '+d.vol+' BTC':'Largest exchange: '+d.top+' · '+d.n+' in top 30 · 24h volume ≈ '+d.vol+' BTC')
  :d.kind==='n'
- ?(lang==='ar'?'أبرز الأخبار من وسائل إعلام في '+d.title+' ('+d.n+' مقال، آخر '+(range==='week'?'7 أيام':'24 ساعة')+').':'Top stories from outlets in '+d.title+' ('+d.n+' articles, last '+(range==='week'?'7 days':'24h').')')
+ ?(lang==='ar'?'أبرز الأخبار من وسائل إعلام في '+d.title+' ('+d.n+' مقال، آخر '+(range==='week'?'7 أيام':'24 ساعة')+').':'Top stories from outlets in '+d.title+' ('+d.n+' articles, last '+(range==='week'?'7 days':'24h')+').')
  :T('eonet');
 
 function ov(k){const o=$('overlay');o.dataset.i=k;o.textContent=T(k)}
@@ -329,12 +330,6 @@ async function loadNews(){
  }catch(e){console.error('WorldTrace news:',e);return []}
 }
 
-async function loadAll(){
- const [base,news]=await Promise.all([load(),loadNews()]);
- if(CRYPTO===null)CRYPTO=await loadCrypto().catch(()=>({coins:[],hubs:[]}));
- return CRYPTO.hubs.concat(news,base);
-}
-
 function renderTicker(){
  const t=$('ticker');t.replaceChildren();
  if(!CRYPTO||!CRYPTO.coins.length){t.style.display='none';return}
@@ -371,13 +366,11 @@ function countryFromHeadline(title){
  return 'WORLD';
 }
 
-/* Select the translated headline when the API provides title_ar. */
 function headlineOf(item){
  if(lang==='ar'&&item.title_ar)return item.title_ar;
  return item.title||'';
 }
 
-/* Very slow continuous ticker. Same leftward direction in both languages. */
 function renderNewsTicker(){
  const track=$('newsTrack');if(!track)return;
  track.replaceChildren();
@@ -410,13 +403,9 @@ function renderNewsTicker(){
  addItems();
 
  const distance=track.scrollWidth/2;
-
- // 8 pixels per second: deliberately very slow.
  const duration=Math.max(300,distance/8);
  track.style.setProperty('--news-duration',duration+'s');
  void track.offsetWidth;
-
- // Always move from right to left. No reverse in Arabic mode.
  track.style.animation='newsScroll '+duration+'s linear infinite';
  track.style.animationDirection='normal';
 }
@@ -591,4 +580,3 @@ boot();
 </script>
 </body>
 </html>
-
