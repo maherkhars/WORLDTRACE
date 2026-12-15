@@ -24,7 +24,7 @@ body{
 }
 button{font:inherit;cursor:pointer}
 header{
-  height:74px;border-bottom:1px solid var(--line);
+  min-height:74px;border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;
   padding:0 4.5%;background:#090d10;
 }
@@ -54,9 +54,8 @@ h1{
   border:1px solid var(--line);min-height:610px;
 }
 .map-area{
-  position:relative;min-width:0;
-  background:radial-gradient(ellipse at center,#101b20 0%,#090e12 60%,#080b0e 100%);
-  overflow:hidden;
+  position:relative;min-width:0;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 48%,#142329 0%,#0b1115 58%,#080b0e 100%);
 }
 .map-heading{
   position:absolute;z-index:2;top:22px;left:24px;
@@ -71,13 +70,16 @@ h1{
   pointer-events:none
 }
 .map-tools{
-  position:absolute;right:18px;top:18px;z-index:3;
-  display:flex;flex-direction:column;gap:7px
+  position:absolute;right:18px;top:14px;z-index:3;
+  display:flex;gap:7px
 }
 .map-tools button{
   background:#111b20;border:1px solid #34413f;
-  color:#dce7e1;padding:10px 12px;font-size:11px;
+  color:#dce7e1;padding:9px 12px;font-size:10px;
   border-radius:3px
+}
+.map-tools button:hover,.header-button:hover{
+  border-color:var(--accent);color:var(--accent)
 }
 .sidebar{
   background:var(--panel);border-left:1px solid var(--line);
@@ -123,24 +125,35 @@ footer{
   padding:30px 4.5%;display:flex;justify-content:space-between;
   color:#687572;font-size:10px;letter-spacing:1px
 }
-.maplibregl-popup-content{color:#17221e}
 @media(max-width:850px){
-  header{height:65px;padding:0 17px}
+  header{min-height:65px;padding:0 17px}
   .brand{font-size:18px}
   .header-link{display:none}
+  .header-button{padding:9px 11px;font-size:9px}
   main{padding:27px 14px}
-  .intro{align-items:start;flex-direction:column}
-  .workspace{grid-template-columns:1fr}
-  #globeViz{height:420px}
-  .map-area{min-height:420px}
-  .sidebar{border-left:0;border-top:1px solid var(--line)}
-  .map-bottom{font-size:8px}
-  footer{padding:25px 15px}
+  .intro{align-items:start;flex-direction:column;gap:12px;margin-bottom:22px}
+  .workspace{grid-template-columns:1fr;min-height:0}
+  .map-area{height:390px;min-height:390px}
+  #globeViz{height:390px;width:100%}
+  .map-heading{top:19px;left:16px;font-size:9px}
+  .map-tools{
+    top:auto;right:12px;bottom:47px;
+    flex-direction:row;gap:6px
+  }
+  .map-tools button{padding:8px 9px;font-size:9px}
+  .map-bottom{left:15px;right:15px;bottom:17px;font-size:7px}
+  .sidebar{border-left:0;border-top:1px solid var(--line);padding:21px 17px}
+  .signal{padding:14px 0}
+  .bottom-bar{font-size:9px}
+  footer{padding:25px 15px;gap:12px;font-size:8px}
+}
+@media(max-width:380px){
+  .map-area,#globeViz{height:350px;min-height:350px}
+  .map-tools button{font-size:8px;padding:7px}
 }
 </style>
 </head>
 <body>
-
 <header>
   <div class="brand">WORLD<span>TRACE</span></div>
   <div class="header-right">
@@ -163,8 +176,8 @@ footer{
     <div class="map-area">
       <div class="map-heading">PLANETARY VIEW &nbsp; / &nbsp; 01</div>
       <div class="map-tools">
-        <button onclick="toggleRotation()">Pause / Rotate</button>
-        <button onclick="resetGlobe()">Reset view</button>
+        <button id="rotationButton" onclick="toggleRotation()">PAUSE ROTATION</button>
+        <button onclick="resetGlobe()">RESET VIEW</button>
       </div>
       <div id="globeViz"></div>
       <div class="map-bottom">
@@ -227,17 +240,19 @@ function showLocation(d){
 
 function focusLocation(i){
  const d=locations[i];
- globe.pointOfView({lat:d.lat,lng:d.lon,altitude:1.7},1000);
+ globe.pointOfView({lat:d.lat,lng:d.lon,altitude:1.9},1000);
  showLocation(d);
 }
 
 function resetGlobe(){
- globe.pointOfView({lat:20,lng:10,altitude:2.5},1000);
+ globe.pointOfView({lat:20,lng:10,altitude:3.1},1000);
 }
 
 function toggleRotation(){
  rotating=!rotating;
  globe.controls().autoRotate=rotating;
+ document.getElementById("rotationButton").textContent=
+ rotating?"PAUSE ROTATION":"START ROTATION";
 }
 
 const list=document.getElementById("signalList");
@@ -258,17 +273,17 @@ globe=Globe()(document.getElementById("globeViz"))
  .backgroundColor("rgba(0,0,0,0)")
  .showAtmosphere(true)
  .atmosphereColor("#80b9b0")
- .atmosphereAltitude(0.16)
+ .atmosphereAltitude(0.13)
  .pointsData(locations)
  .pointLat("lat")
  .pointLng("lon")
- .pointColor(()=>"#83c9b6")
- .pointAltitude(0.07)
- .pointRadius(0.32)
+ .pointColor(()=>"#9be0cc")
+ .pointAltitude(0.009)
+ .pointRadius(0.20)
  .pointResolution(12)
  .onPointClick(showLocation);
 
-globe.pointOfView({lat:20,lng:10,altitude:2.5});
+globe.pointOfView({lat:20,lng:10,altitude:3.1});
 globe.controls().autoRotate=true;
 globe.controls().autoRotateSpeed=0.3;
 globe.controls().enableDamping=true;
@@ -276,6 +291,7 @@ globe.controls().enableDamping=true;
 function resizeGlobe(){
  const el=document.getElementById("globeViz");
  globe.width(el.clientWidth);
+ globe.height(el.clientHeight);
 }
 window.addEventListener("resize",resizeGlobe);
 setTimeout(resizeGlobe,500);
