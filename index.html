@@ -124,13 +124,14 @@ const T=k=>I18N[lang][k];
 const catLabel=c=>lang==='ar'?(CATS[c]||c):c;
 const subOf=d=>d.kind==='q'?(lang==='ar'?'القوة '+d.mag+'، العمق '+d.depth+' كم.':'Magnitude '+d.mag+', depth '+d.depth+' km.'):d.kind==='c'?(lang==='ar'?'أكبر منصة: '+d.top+' · عدد المنصات: '+d.n+' · حجم 24 ساعة ≈ '+d.vol+' BTC':'Largest exchange: '+d.top+' · '+d.n+' in top 30 · 24h volume ≈ '+d.vol+' BTC'):d.kind==='n'?(lang==='ar'?'أبرز الأخبار من وسائل إعلام في '+d.title+' ('+d.n+' مقال، آخر '+(range==='week'?'7 أيام':'24 ساعة')+').':'Top stories from outlets in '+d.title+' ('+d.n+' articles, last '+(range==='week'?'7 days':'24h')+').'):T('eonet');
 function ov(k){const o=$('overlay');o.dataset.i=k;o.textContent=T(k)}
-let range='day',CRYPTO=null,DATA=[],cat=null,query='',activeId=null,rotating=!reduce,globe=null;
+let range='day',parts={base:[],crypto:[],news:[]},bootId=0,CRYPTO=null,DATA=[],cat=null,query='',activeId=null,rotating=!reduce,globe=null;
 
+function ft(u,ms){const c=new AbortController();setTimeout(()=>c.abort(),ms||9000);return fetch(u,{signal:c.signal})}
 async function load(){
  const out=[];
  const [qk,ev]=await Promise.allSettled([
-  fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_'+range+'.geojson').then(r=>r.json()),
-  fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit='+(range==='week'?200:60)).then(r=>r.json())
+  ft('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_'+range+'.geojson').then(r=>r.json()),
+  ft('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit='+(range==='week'?200:60)).then(r=>r.json())
  ]);
  if(qk.status==='fulfilled')qk.value.features.forEach(f=>out.push({id:'u'+f.id,cat:'EARTHQUAKE',title:f.properties.title,kind:'q',mag:f.properties.mag,depth:Math.round(f.geometry.coordinates[2]),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],w:Math.min(1,Math.max(.2,(f.properties.mag-4)/4)),src:'USGS',url:f.properties.url,time:f.properties.time}));
  if(ev.status==='fulfilled')ev.value.events.forEach(e=>{
@@ -144,8 +145,8 @@ async function load(){
 const HUB={'United States':[40.7,-74],'Seychelles':[-4.6,55.5],'Cayman Islands':[19.3,-81.3],'British Virgin Islands':[18.4,-64.6],'Hong Kong':[22.3,114.2],'Singapore':[1.35,103.8],'South Korea':[37.6,127],'Japan':[35.7,139.7],'United Kingdom':[51.5,-0.1],'Malta':[35.9,14.5],'Lithuania':[54.7,25.3],'United Arab Emirates':[25.2,55.3],'Germany':[52.5,13.4],'Switzerland':[47.4,8.5],'Canada':[43.7,-79.4],'China':[39.9,116.4],'Turkey':[41,29],'Panama':[9,-79.5],'Estonia':[59.4,24.8],'Australia':[-33.9,151.2],'Bahamas':[25,-77.4],'Cyprus':[35.2,33.4],'Gibraltar':[36.1,-5.4],'Thailand':[13.8,100.5],'India':[19.1,72.9],'Brazil':[-23.6,-46.6],'Mexico':[19.4,-99.1],'Bermuda':[32.3,-64.8],'Netherlands':[52.4,4.9],'Luxembourg':[49.6,6.1],'France':[48.9,2.4],'Vietnam':[21,105.9]};
 async function loadCrypto(){
  const [c,x]=await Promise.allSettled([
-  fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&price_change_percentage=24h').then(r=>r.json()),
-  fetch('https://api.coingecko.com/api/v3/exchanges?per_page=30').then(r=>r.json())
+  ft('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&price_change_percentage=24h').then(r=>r.json()),
+  ft('https://api.coingecko.com/api/v3/exchanges?per_page=30').then(r=>r.json())
  ]);
  const coins=c.status==='fulfilled'&&Array.isArray(c.value)?c.value.map(k=>({s:String(k.symbol).toUpperCase(),p:k.current_price,ch:k.price_change_percentage_24h})):[];
  const by={};
@@ -161,7 +162,7 @@ async function loadCrypto(){
 }
 async function loadNews(){
  try{
-  const r=await fetch('/api/news?range='+range);
+  const r=await ft('/api/news?range='+range);
   if(!r.ok)return [];
   const d=await r.json();
   const mx=Math.max(1,...d.hubs.map(g=>g.n));
@@ -297,14 +298,21 @@ function applyLang(){
 }
 $('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';applyLang()};
 applyLang();
+function merge(){DATA=parts.crypto.concat(parts.news,parts.base);renderChips();render()}
 function boot(){
- const o=$('overlay');o.style.display='flex';ov('loading');
- loadAll().then(d=>{
-  DATA=d;activeId=null;cat=null;
-  if(!d.length){ov('err');return}
-  o.style.display='none';
-  renderChips();render();showDetails(null);renderTicker();
- }).catch(()=>{ov('err')});
+ const id=++bootId,o=$('overlay');
+ o.style.display='flex';ov('loading');
+ parts.base=[];parts.news=[];activeId=null;cat=null;showDetails(null);merge();
+ load().then(b=>{
+  if(id!==bootId)return;
+  parts.base=b;
+  if(!b.length&&!parts.crypto.length){ov('err');return}
+  o.style.display='none';merge();
+ }).catch(()=>{if(id===bootId)ov('err')});
+ loadNews().then(n=>{if(id===bootId){parts.news=n;merge()}});
+ if(CRYPTO===null){
+  loadCrypto().catch(()=>({coins:[],hubs:[]})).then(c=>{CRYPTO=c;parts.crypto=c.hubs;renderTicker();merge()});
+ }else{parts.crypto=CRYPTO.hubs;renderTicker()}
 }
 document.querySelectorAll('#range .chip').forEach(b=>{b.onclick=()=>{range=b.dataset.r;syncRange();boot()}});
 syncRange();boot();
