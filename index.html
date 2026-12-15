@@ -102,7 +102,7 @@ html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
     </aside>
   </section>
 </main>
-<footer><span>WORLDTRACE © 2026</span><span data-i="foot">DATA: USGS · NASA EONET · COINGECKO</span></footer>
+<footer><span>WORLDTRACE © 2026</span><span data-i="foot">DATA: USGS · NASA EONET · COINGECKO · GDELT</span></footer>
 
 <script>
 window.addEventListener('DOMContentLoaded',function(){
@@ -114,15 +114,15 @@ const cmap={};
 const colorOf=c=>cmap[c]||(cmap[c]=PAL[Object.keys(cmap).length%PAL.length]);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const I18N={
-en:{badge:'PROTOTYPE · LIVE DATA',eyebrow:'A GLOBAL EXPLORATION PLATFORM',h1:'The world, in context.',sub:'Discover places, follow signals, understand connections.',pause:'PAUSE',rotate:'ROTATE',reset:'RESET',hint:'DRAG TO ROTATE · PINCH TO ZOOM · TAP A POINT',loading:'Loading live signals…',signals:'LIVE SIGNALS',search:'Search signals',all:'ALL',none:'No signals match your search.',details:'DETAILS',explore:'Explore the planet.',tap:'Tap a point on the globe or a signal in the list.',source:'Source: ',open:'Open source page',foot:'DATA: USGS · NASA EONET · COINGECKO',err:'Could not load live data. Refresh the page to try again.',gl:'The 3D globe could not load. Your browser may not support WebGL.',eonet:'Open natural event tracked by NASA EONET.',r24:'LAST 24H',r7:'LAST 7 DAYS'},
-ar:{badge:'نموذج تجريبي · بيانات حية',eyebrow:'منصة استكشاف عالمية',h1:'العالم، في سياقه.',sub:'اكتشف الأماكن، تابع الإشارات، وافهم الروابط.',pause:'إيقاف',rotate:'تدوير',reset:'إعادة ضبط',hint:'اسحب للتدوير · قرّب بإصبعين · اضغط على نقطة',loading:'جارٍ تحميل الإشارات الحية…',signals:'الإشارات الحية',search:'ابحث في الإشارات',all:'الكل',none:'لا توجد إشارات مطابقة لبحثك.',details:'التفاصيل',explore:'استكشف الكوكب.',tap:'اضغط على نقطة في الكرة أو على إشارة من القائمة.',source:'المصدر: ',open:'فتح صفحة المصدر',foot:'البيانات: USGS · ناسا EONET · CoinGecko',err:'تعذّر تحميل البيانات الحية. حدّث الصفحة وحاول مجدداً.',gl:'تعذّر تحميل الكرة ثلاثية الأبعاد. قد لا يدعم متصفحك WebGL.',eonet:'حدث طبيعي مفتوح تتابعه ناسا (EONET).',r24:'آخر 24 ساعة',r7:'آخر 7 أيام'}
+en:{badge:'PROTOTYPE · LIVE DATA',eyebrow:'A GLOBAL EXPLORATION PLATFORM',h1:'The world, in context.',sub:'Discover places, follow signals, understand connections.',pause:'PAUSE',rotate:'ROTATE',reset:'RESET',hint:'DRAG TO ROTATE · PINCH TO ZOOM · TAP A POINT',loading:'Loading live signals…',signals:'LIVE SIGNALS',search:'Search signals',all:'ALL',none:'No signals match your search.',details:'DETAILS',explore:'Explore the planet.',tap:'Tap a point on the globe or a signal in the list.',source:'Source: ',open:'Open source page',foot:'DATA: USGS · NASA EONET · COINGECKO · GDELT',err:'Could not load live data. Refresh the page to try again.',gl:'The 3D globe could not load. Your browser may not support WebGL.',eonet:'Open natural event tracked by NASA EONET.',r24:'LAST 24H',r7:'LAST 7 DAYS',heads:'TOP HEADLINES',newsnote:'Placed by the outlet’s country, not always where events happened.'},
+ar:{badge:'نموذج تجريبي · بيانات حية',eyebrow:'منصة استكشاف عالمية',h1:'العالم، في سياقه.',sub:'اكتشف الأماكن، تابع الإشارات، وافهم الروابط.',pause:'إيقاف',rotate:'تدوير',reset:'إعادة ضبط',hint:'اسحب للتدوير · قرّب بإصبعين · اضغط على نقطة',loading:'جارٍ تحميل الإشارات الحية…',signals:'الإشارات الحية',search:'ابحث في الإشارات',all:'الكل',none:'لا توجد إشارات مطابقة لبحثك.',details:'التفاصيل',explore:'استكشف الكوكب.',tap:'اضغط على نقطة في الكرة أو على إشارة من القائمة.',source:'المصدر: ',open:'فتح صفحة المصدر',foot:'البيانات: USGS · ناسا EONET · CoinGecko · GDELT',err:'تعذّر تحميل البيانات الحية. حدّث الصفحة وحاول مجدداً.',gl:'تعذّر تحميل الكرة ثلاثية الأبعاد. قد لا يدعم متصفحك WebGL.',eonet:'حدث طبيعي مفتوح تتابعه ناسا (EONET).',r24:'آخر 24 ساعة',r7:'آخر 7 أيام',heads:'أبرز العناوين',newsnote:'الموقع حسب بلد وسيلة الإعلام، وليس دائماً مكان الحدث.'}
 };
-const CATS={'EARTHQUAKE':'زلزال','WILDFIRES':'حرائق','SEVERE STORMS':'عواصف شديدة','VOLCANOES':'براكين','SEA AND LAKE ICE':'جليد البحار والبحيرات','FLOODS':'فيضانات','LANDSLIDES':'انهيارات أرضية','DROUGHT':'جفاف','DUST AND HAZE':'غبار وضباب','TEMPERATURE EXTREMES':'درجات حرارة متطرفة','SNOW':'ثلوج','MANMADE':'أحداث بشرية المنشأ','WATER COLOR':'لون المياه','CRYPTO HUB':'مركز كريبتو'};
+const CATS={'EARTHQUAKE':'زلزال','WILDFIRES':'حرائق','SEVERE STORMS':'عواصف شديدة','VOLCANOES':'براكين','SEA AND LAKE ICE':'جليد البحار والبحيرات','FLOODS':'فيضانات','LANDSLIDES':'انهيارات أرضية','DROUGHT':'جفاف','DUST AND HAZE':'غبار وضباب','TEMPERATURE EXTREMES':'درجات حرارة متطرفة','SNOW':'ثلوج','MANMADE':'أحداث بشرية المنشأ','WATER COLOR':'لون المياه','CRYPTO HUB':'مركز كريبتو','NEWS':'أخبار'};
 let lang='en';
 try{lang=localStorage.getItem('wt-lang')||'en'}catch(e){}
 const T=k=>I18N[lang][k];
 const catLabel=c=>lang==='ar'?(CATS[c]||c):c;
-const subOf=d=>d.kind==='q'?(lang==='ar'?'القوة '+d.mag+'، العمق '+d.depth+' كم.':'Magnitude '+d.mag+', depth '+d.depth+' km.'):d.kind==='c'?(lang==='ar'?'أكبر منصة: '+d.top+' · عدد المنصات: '+d.n+' · حجم 24 ساعة ≈ '+d.vol+' BTC':'Largest exchange: '+d.top+' · '+d.n+' in top 30 · 24h volume ≈ '+d.vol+' BTC'):T('eonet');
+const subOf=d=>d.kind==='q'?(lang==='ar'?'القوة '+d.mag+'، العمق '+d.depth+' كم.':'Magnitude '+d.mag+', depth '+d.depth+' km.'):d.kind==='c'?(lang==='ar'?'أكبر منصة: '+d.top+' · عدد المنصات: '+d.n+' · حجم 24 ساعة ≈ '+d.vol+' BTC':'Largest exchange: '+d.top+' · '+d.n+' in top 30 · 24h volume ≈ '+d.vol+' BTC'):d.kind==='n'?(lang==='ar'?'أبرز الأخبار من وسائل إعلام في '+d.title+' ('+d.n+' مقال، آخر '+(range==='week'?'7 أيام':'24 ساعة')+').':'Top stories from outlets in '+d.title+' ('+d.n+' articles, last '+(range==='week'?'7 days':'24h')+').'):T('eonet');
 function ov(k){const o=$('overlay');o.dataset.i=k;o.textContent=T(k)}
 let range='day',CRYPTO=null,DATA=[],cat=null,query='',activeId=null,rotating=!reduce,globe=null;
 
@@ -159,10 +159,19 @@ async function loadCrypto(){
  const hubs=arr.map(g=>({id:'c'+g.country,cat:'CRYPTO HUB',title:g.country,kind:'c',n:g.n,top:g.top,vol:Math.round(g.vol).toLocaleString('en'),lat:g.lat,lon:g.lon,w:Math.min(1,0.3+g.vol/mx*0.7),src:'CoinGecko',url:'https://www.coingecko.com/en/exchanges',time:0}));
  return {coins,hubs};
 }
+async function loadNews(){
+ try{
+  const r=await fetch('/api/news?range='+range);
+  if(!r.ok)return [];
+  const d=await r.json();
+  const mx=Math.max(1,...d.hubs.map(g=>g.n));
+  return d.hubs.map(g=>({id:'n'+g.country,cat:'NEWS',title:g.country,kind:'n',n:g.n,items:g.items,lat:g.lat,lon:g.lon,w:Math.min(1,0.3+g.n/mx*0.7),src:'GDELT',url:'',time:Math.max(0,...g.items.map(i=>i.time))}));
+ }catch(e){return []}
+}
 async function loadAll(){
- const base=await load();
+ const [base,news]=await Promise.all([load(),loadNews()]);
  if(CRYPTO===null)CRYPTO=await loadCrypto().catch(()=>({coins:[],hubs:[]}));
- return CRYPTO.hubs.concat(base);
+ return CRYPTO.hubs.concat(news,base);
 }
 function renderTicker(){
  const t=$('ticker');t.replaceChildren();
@@ -198,7 +207,7 @@ function render(){
   const b=el('button','signal');b.type='button';
   b.setAttribute('aria-pressed',String(d.id===activeId));
   const c=el('div','cat',catLabel(d.cat));c.style.color=colorOf(d.cat);
-  b.append(c,el('span','t',d.title),el('div','pl',d.kind==='c'?d.src:new Date(d.time).toLocaleString(lang==='ar'?'ar':'en')));
+  b.append(c,el('span','t',d.title),el('div','pl',d.kind==='c'||d.kind==='n'?d.src:new Date(d.time).toLocaleString(lang==='ar'?'ar':'en')));
   b.onclick=()=>select(d.id,false);
   list.appendChild(b);
  });
@@ -217,6 +226,16 @@ function showDetails(d){
  }
  const l=el('div','dl',catLabel(d.cat));l.style.color=colorOf(d.cat);
  box.append(l,el('h3',null,d.title),el('p',null,subOf(d)),el('p',null,T('source')+d.src));
+ if(d.items){
+  box.appendChild(el('p',null,T('heads')));
+  d.items.forEach(it=>{
+   const p=el('p');
+   if(/^https?:\/\//.test(it.url||'')){const a=el('a',null,it.title);a.href=it.url;a.target='_blank';a.rel='noopener noreferrer';p.appendChild(a)}else p.textContent=it.title;
+   p.appendChild(el('span',null,' · '+it.domain));
+   box.appendChild(p);
+  });
+  box.appendChild(el('p',null,T('newsnote')));
+ }
  if(/^https:\/\//.test(d.url||'')){
   const p=el('p'),a=el('a',null,T('open'));a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';
   p.appendChild(a);box.appendChild(p);
