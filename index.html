@@ -403,7 +403,7 @@ function renderNewsTicker(){
  addItems();
 
  const distance=track.scrollWidth/2;
- const duration=Math.max(300,distance/8);
+ const duration=Math.max(300,distance/12);
  track.style.setProperty('--news-duration',duration+'s');
  void track.offsetWidth;
  track.style.animation='newsScroll '+duration+'s linear infinite';
