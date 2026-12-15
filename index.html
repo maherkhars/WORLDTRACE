@@ -1,300 +1,218 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WORLDTRACE — The world, in context.</title>
-<script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
+<meta name="claude:search" content="WorldTrace is an interactive 3D globe explorer prototype. Visitors search and filter sample locations by category, click points on a rotating dark globe, and follow animated arcs that link related places. Looks like a dark cartographic dashboard, similar to a data-journalism globe or flight tracker.">
+<meta name="description" content="WorldTrace — an interactive 3D globe to discover places, follow signals and understand connections.">
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.32.0/dist/globe.gl.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#080b0e;
-  --panel:#0d1217;
-  --line:#202a31;
-  --muted:#84919a;
-  --white:#edf1ed;
-  --accent:#83c9b6;
-}
+:root{--bg:#080b0e;--panel:#0d1217;--line:#202a31;--muted:#84919a;--white:#edf1ed;--accent:#83c9b6;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--white);
-  font-family:'DM Sans',Arial,sans-serif;
-}
-button{font:inherit;cursor:pointer}
-header{
-  min-height:74px;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 4.5%;background:#090d10;
-}
-.brand{font-size:21px;font-weight:800;letter-spacing:3px}
-.brand span{color:var(--accent)}
-.header-right{display:flex;align-items:center;gap:24px}
-.header-link{font-size:12px;color:#aab5b8;letter-spacing:1px}
-.header-button{
-  border:1px solid #52645e;background:transparent;color:var(--white);
-  border-radius:3px;padding:10px 16px;font-size:11px;letter-spacing:1px
-}
-main{max-width:1600px;margin:auto;padding:34px 4.5%}
-.intro{
-  display:flex;justify-content:space-between;align-items:end;
-  gap:20px;margin-bottom:25px
-}
+body{margin:0;background:var(--bg);color:var(--white);font-family:'DM Sans',Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{min-height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4.5%;background:#090d10}
+.brand{font-size:21px;font-weight:800;letter-spacing:3px}.brand span{color:var(--accent)}
+.badge{font-size:10px;letter-spacing:1.5px;color:#d0a76f;border:1px solid #5a4a30;padding:6px 10px;border-radius:3px}
+main{max-width:1600px;margin:auto;padding:30px 4.5%}
 .eyebrow{color:var(--accent);font-size:10px;letter-spacing:2.5px;font-weight:700}
-h1{
-  font-family:'Playfair Display',Georgia,serif;
-  font-size:clamp(30px,4vw,48px);font-weight:500;
-  margin:10px 0 7px;letter-spacing:-1px
-}
-.subtitle{font-size:13px;color:var(--muted)}
-.location-label{font-size:10px;letter-spacing:1.5px;color:#93a09e}
-.workspace{
-  display:grid;grid-template-columns:minmax(0,1fr) 320px;
-  border:1px solid var(--line);min-height:610px;
-}
-.map-area{
-  position:relative;min-width:0;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 48%,#142329 0%,#0b1115 58%,#080b0e 100%);
-}
-.map-heading{
-  position:absolute;z-index:2;top:22px;left:24px;
-  font-size:10px;letter-spacing:2px;color:#a3b3b0;
-  pointer-events:none
-}
-#globeViz{height:610px;width:100%}
-.map-bottom{
-  position:absolute;bottom:20px;left:24px;right:24px;
-  display:flex;justify-content:space-between;
-  font-size:9px;letter-spacing:1.4px;color:#74827f;
-  pointer-events:none
-}
-.map-tools{
-  position:absolute;right:18px;top:14px;z-index:3;
-  display:flex;gap:7px
-}
-.map-tools button{
-  background:#111b20;border:1px solid #34413f;
-  color:#dce7e1;padding:9px 12px;font-size:10px;
-  border-radius:3px
-}
-.map-tools button:hover,.header-button:hover{
-  border-color:var(--accent);color:var(--accent)
-}
-.sidebar{
-  background:var(--panel);border-left:1px solid var(--line);
-  padding:24px 21px
-}
-.section-head{
-  display:flex;justify-content:space-between;align-items:center;
-  padding-bottom:17px;border-bottom:1px solid var(--line)
-}
-.section-head h2{font-size:13px;font-weight:600;letter-spacing:1px;margin:0}
-.sample{font-size:9px;color:#d0a76f;letter-spacing:1px}
-.note{
-  font-size:11px;color:var(--muted);line-height:1.6;
-  margin:15px 0 22px
-}
-.signal{
-  padding:16px 0;border-bottom:1px solid var(--line);
-  cursor:pointer
-}
-.signal:hover .signal-title{color:var(--accent)}
-.signal-category{
-  font-size:9px;color:var(--accent);letter-spacing:1.6px;
-  margin-bottom:7px
-}
-.signal-title{font-size:14px;font-weight:600;margin-bottom:6px}
-.signal-place{font-size:11px;color:var(--muted)}
-.detail{
-  margin-top:23px;padding-top:17px;border-top:1px solid var(--line)
-}
-.detail-label{font-size:9px;color:var(--accent);letter-spacing:2px}
-.detail h3{
-  font-family:'Playfair Display',Georgia,serif;
-  font-size:22px;font-weight:500;margin:10px 0
-}
-.detail p{font-size:12px;line-height:1.7;color:#a5b0b0}
-.detail small{font-size:9px;color:#d0a76f;letter-spacing:1px}
-.bottom-bar{
-  display:flex;justify-content:space-between;gap:15px;
-  padding:17px 2px;border-bottom:1px solid var(--line);
-  color:#7d8a89;font-size:10px;letter-spacing:1px
-}
-footer{
-  padding:30px 4.5%;display:flex;justify-content:space-between;
-  color:#687572;font-size:10px;letter-spacing:1px
-}
+h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,48px);font-weight:500;margin:10px 0 7px;letter-spacing:-1px}
+.subtitle{font-size:13px;color:var(--muted);margin-bottom:24px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid var(--line)}
+.map-area{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#142329 0%,#0b1115 58%,#080b0e 100%)}
+#globeViz{height:640px;width:100%}
+.tools{position:absolute;right:16px;top:14px;z-index:3;display:flex;gap:7px}
+.tools button{background:#111b20;border:1px solid #34413f;padding:9px 12px;font-size:10px;letter-spacing:1px;border-radius:3px}
+.tools button:hover{border-color:var(--accent);color:var(--accent)}
+.hint{position:absolute;left:20px;bottom:16px;font-size:9px;letter-spacing:1.4px;color:#74827f;pointer-events:none}
+.fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted);font-size:13px;line-height:1.7}
+.sidebar{background:var(--panel);border-left:1px solid var(--line);padding:22px 20px;display:flex;flex-direction:column;max-height:640px;overflow:auto}
+.sidebar h2{font-size:13px;font-weight:600;letter-spacing:1px;margin:0 0 14px}
+#q{width:100%;background:#0a0f13;border:1px solid var(--line);border-radius:3px;padding:10px 12px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{background:transparent;border:1px solid var(--line);border-radius:20px;padding:5px 10px;font-size:9px;letter-spacing:1.2px;color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--c,var(--accent));color:var(--c,var(--accent))}
+.signal{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-left:2px solid transparent;padding:13px 8px}
+.signal:hover .t,.signal[aria-pressed="true"] .t{color:var(--accent)}
+.signal[aria-pressed="true"]{border-left-color:var(--accent);background:#101a1f}
+.cat{font-size:9px;letter-spacing:1.6px;margin-bottom:6px}
+.t{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.pl{font-size:11px;color:var(--muted)}
+.empty{font-size:12px;color:var(--muted);padding:16px 0}
+.detail{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.dl{font-size:9px;letter-spacing:2px}
+.detail h3{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:500;margin:8px 0}
+.detail p{font-size:12px;line-height:1.7;color:#a5b0b0;margin:6px 0}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.links button{background:#111b20;border:1px solid #34413f;border-radius:3px;padding:6px 10px;font-size:11px}
+.links button:hover{border-color:var(--accent);color:var(--accent)}
+small{font-size:9px;color:#d0a76f;letter-spacing:1px}
+footer{padding:26px 4.5%;display:flex;justify-content:space-between;gap:12px;color:#687572;font-size:10px;letter-spacing:1px}
 @media(max-width:850px){
-  header{min-height:65px;padding:0 17px}
-  .brand{font-size:18px}
-  .header-link{display:none}
-  .header-button{padding:9px 11px;font-size:9px}
-  main{padding:27px 14px}
-  .intro{align-items:start;flex-direction:column;gap:12px;margin-bottom:22px}
-  .workspace{grid-template-columns:1fr;min-height:0}
-  .map-area{height:390px;min-height:390px}
-  #globeViz{height:390px;width:100%}
-  .map-heading{top:19px;left:16px;font-size:9px}
-  .map-tools{
-    top:auto;right:12px;bottom:47px;
-    flex-direction:row;gap:6px
-  }
-  .map-tools button{padding:8px 9px;font-size:9px}
-  .map-bottom{left:15px;right:15px;bottom:17px;font-size:7px}
-  .sidebar{border-left:0;border-top:1px solid var(--line);padding:21px 17px}
-  .signal{padding:14px 0}
-  .bottom-bar{font-size:9px}
-  footer{padding:25px 15px;gap:12px;font-size:8px}
-}
-@media(max-width:380px){
-  .map-area,#globeViz{height:350px;min-height:350px}
-  .map-tools button{font-size:8px;padding:7px}
+ header{padding:0 16px}.badge{font-size:9px}
+ main{padding:24px 14px}
+ .workspace{grid-template-columns:1fr}
+ #globeViz{height:400px}
+ .tools{top:auto;bottom:38px;right:10px}.tools button{padding:8px 9px;font-size:9px}
+ .sidebar{border-left:0;border-top:1px solid var(--line);max-height:none}
+ footer{font-size:8px}
 }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">WORLD<span>TRACE</span></div>
-  <div class="header-right">
-    <div class="header-link">EXPLORE THE WORLD</div>
-    <button class="header-button" onclick="resetGlobe()">RESET GLOBE</button>
-  </div>
+  <div class="badge">PROTOTYPE · SAMPLE DATA</div>
 </header>
-
 <main>
-  <section class="intro">
-    <div>
-      <div class="eyebrow">A GLOBAL EXPLORATION PLATFORM</div>
-      <h1>The world, in context.</h1>
-      <div class="subtitle">Discover places, follow signals, understand connections.</div>
-    </div>
-    <div class="location-label">EARTH · 3D EXPLORER</div>
-  </section>
-
+  <div class="eyebrow">A GLOBAL EXPLORATION PLATFORM</div>
+  <h1>The world, in context.</h1>
+  <div class="subtitle">Discover places, follow signals, understand connections.</div>
   <section class="workspace">
     <div class="map-area">
-      <div class="map-heading">PLANETARY VIEW &nbsp; / &nbsp; 01</div>
-      <div class="map-tools">
-        <button id="rotationButton" onclick="toggleRotation()">PAUSE ROTATION</button>
-        <button onclick="resetGlobe()">RESET VIEW</button>
+      <div class="tools">
+        <button id="rotBtn" aria-label="Toggle auto rotation">PAUSE</button>
+        <button id="resetBtn" aria-label="Reset globe view">RESET</button>
       </div>
-      <div id="globeViz"></div>
-      <div class="map-bottom">
-        <span>WORLDTRACE CARTOGRAPHY</span>
-        <span>INTERACTIVE GLOBE</span>
-      </div>
+      <div id="globeViz" aria-label="Interactive 3D globe" role="application"></div>
+      <div class="hint">DRAG TO ROTATE · SCROLL TO ZOOM · CLICK A POINT</div>
+      <div class="fallback" id="fallback">The 3D globe could not load. Your browser may not support WebGL, or the network blocked the library. You can still browse locations in the list.</div>
     </div>
-
     <aside class="sidebar">
-      <div class="section-head">
-        <h2>EXPLORE LOCATIONS</h2>
-        <span class="sample">DEMO</span>
-      </div>
-      <div class="note">
-        Select a location on the globe to explore its sample information.
-      </div>
-      <div id="signalList"></div>
-      <div class="detail" id="details">
-        <div class="detail-label">LOCATION DETAILS</div>
-        <h3>Explore the planet.</h3>
-        <p>Select a point on the globe or a location in this list.</p>
-        <small>DEMO CONTENT · NOT LIVE DATA</small>
-      </div>
+      <h2>EXPLORE LOCATIONS</h2>
+      <input id="q" type="search" placeholder="Search a city or country" aria-label="Search locations">
+      <div class="chips" id="chips"></div>
+      <div id="list"></div>
+      <div class="detail" id="details" aria-live="polite"></div>
     </aside>
   </section>
-
-  <div class="bottom-bar">
-    <span>EXPLORE</span>
-    <span>DISCOVER</span>
-    <span>TRACE</span>
-  </div>
 </main>
-
-<footer>
-  <span>WORLDTRACE © 2026</span>
-  <span>ONE PLANET. MANY PERSPECTIVES.</span>
-</footer>
+<footer><span>WORLDTRACE © 2026</span><span>ONE PLANET. MANY PERSPECTIVES.</span></footer>
 
 <script>
-const locations=[
- {name:"Erbil",country:"Iraq",lat:36.191,lon:44.009,category:"COMMUNITY",description:"A sample location in the Kurdistan Region of Iraq."},
- {name:"London",country:"United Kingdom",lat:51.507,lon:-0.128,category:"TECHNOLOGY",description:"A sample location for exploring technology-related information."},
- {name:"Tokyo",country:"Japan",lat:35.676,lon:139.650,category:"SCIENCE",description:"A sample location for exploring scientific information."},
- {name:"New York",country:"United States",lat:40.713,lon:-74.006,category:"ENVIRONMENT",description:"A sample location for exploring environmental information."},
- {name:"Nairobi",country:"Kenya",lat:-1.292,lon:36.822,category:"COMMUNITY",description:"A sample location for exploring community projects."},
- {name:"São Paulo",country:"Brazil",lat:-23.551,lon:-46.633,category:"TECHNOLOGY",description:"A sample location for exploring technology and innovation."}
+window.addEventListener('DOMContentLoaded',function(){
+const COLORS={COMMUNITY:'#83c9b6',TECHNOLOGY:'#7fb2ff',SCIENCE:'#e0a8ff',ENVIRONMENT:'#a7e07a'};
+const DATA=[
+ {id:'erbil',name:'Erbil',country:'Iraq',lat:36.191,lon:44.009,category:'COMMUNITY',description:'Sample entry for the Kurdistan Region of Iraq, one of the oldest continuously inhabited cities.',links:['london','nairobi']},
+ {id:'london',name:'London',country:'United Kingdom',lat:51.507,lon:-0.128,category:'TECHNOLOGY',description:'Sample entry for technology and fintech information.',links:['newyork','tokyo','erbil']},
+ {id:'tokyo',name:'Tokyo',country:'Japan',lat:35.676,lon:139.65,category:'SCIENCE',description:'Sample entry for scientific research and robotics information.',links:['london','saopaulo']},
+ {id:'newyork',name:'New York',country:'United States',lat:40.713,lon:-74.006,category:'ENVIRONMENT',description:'Sample entry for urban climate and environmental information.',links:['london','saopaulo']},
+ {id:'nairobi',name:'Nairobi',country:'Kenya',lat:-1.292,lon:36.822,category:'COMMUNITY',description:'Sample entry for community projects and mobile innovation.',links:['erbil','saopaulo']},
+ {id:'saopaulo',name:'São Paulo',country:'Brazil',lat:-23.551,lon:-46.633,category:'TECHNOLOGY',description:'Sample entry for technology and innovation.',links:['newyork','nairobi','tokyo']}
 ];
+const byId=Object.fromEntries(DATA.map(d=>[d.id,d]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rotating=!reduce,activeId=null,cat=null,query='',globe=null;
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 
-let rotating=true;
-let globe;
-
-function showLocation(d){
- document.getElementById("details").innerHTML=
- '<div class="detail-label">'+d.category+'</div>'+
- '<h3>'+d.name+'</h3>'+
- '<p>'+d.country+'</p>'+
- '<p>'+d.description+'</p>'+
- '<small>DEMO CONTENT · NOT LIVE DATA</small>';
+function visible(){
+ const q=query.trim().toLowerCase();
+ return DATA.filter(d=>(!cat||d.category===cat)&&(!q||(d.name+' '+d.country).toLowerCase().includes(q)));
 }
-
-function focusLocation(i){
- const d=locations[i];
- globe.pointOfView({lat:d.lat,lng:d.lon,altitude:1.9},1000);
- showLocation(d);
+function arcs(vis){
+ const ids=new Set(vis.map(d=>d.id)),out=[];
+ vis.forEach(a=>a.links.forEach(l=>{if(ids.has(l)&&a.id<l){const b=byId[l];out.push({a,b,sa:a.lat,oa:a.lon,sb:b.lat,ob:b.lon})}}));
+ return out;
 }
-
-function resetGlobe(){
- globe.pointOfView({lat:20,lng:10,altitude:3.1},1000);
+function render(){
+ const vis=visible(),list=$('list');
+ list.replaceChildren();
+ if(!vis.length)list.appendChild(el('div','empty','No locations match your search.'));
+ vis.forEach(d=>{
+  const b=el('button','signal');b.type='button';
+  b.setAttribute('aria-pressed',String(d.id===activeId));
+  const c=el('div','cat',d.category);c.style.color=COLORS[d.category];
+  b.append(c,el('span','t',d.name),el('div','pl',d.country));
+  b.onclick=()=>select(d.id,false);
+  list.appendChild(b);
+ });
+ if(globe){
+  globe.pointsData(vis).arcsData(arcs(vis));
+  globe.ringsData(activeId&&vis.some(d=>d.id===activeId)?[byId[activeId]]:[]);
+ }
 }
-
-function toggleRotation(){
- rotating=!rotating;
- globe.controls().autoRotate=rotating;
- document.getElementById("rotationButton").textContent=
- rotating?"PAUSE ROTATION":"START ROTATION";
+function showDetails(d){
+ const box=$('details');box.replaceChildren();
+ if(!d){
+  const l=el('div','dl','LOCATION DETAILS');l.style.color='var(--accent)';
+  box.append(l,el('h3',null,'Explore the planet.'),el('p',null,'Select a point on the globe or a location in the list.'),el('small',null,'SAMPLE CONTENT · NOT LIVE DATA'));
+  return;
+ }
+ const l=el('div','dl',d.category);l.style.color=COLORS[d.category];
+ const links=el('div','links');
+ d.links.forEach(id=>{const b=el('button',null,byId[id].name+' →');b.type='button';b.onclick=()=>select(id,false);links.appendChild(b)});
+ box.append(l,el('h3',null,d.name),el('p',null,d.country),el('p',null,d.description),el('p',null,'CONNECTED TO'),links,el('small',null,'SAMPLE CONTENT · NOT LIVE DATA'));
 }
-
-const list=document.getElementById("signalList");
-
-locations.forEach((d,i)=>{
- const item=document.createElement("div");
- item.className="signal";
- item.innerHTML=
- '<div class="signal-category">'+d.category+'</div>'+
- '<div class="signal-title">'+d.name+'</div>'+
- '<div class="signal-place">'+d.country+' &nbsp; · &nbsp; Explore location →</div>';
- item.onclick=()=>focusLocation(i);
- list.appendChild(item);
+function select(id,fromGlobe){
+ const d=byId[id];if(!d)return;
+ if(cat&&d.category!==cat)cat=null,syncChips();
+ activeId=id;
+ if(globe){globe.pointOfView({lat:d.lat,lng:d.lon,altitude:1.8},1000);setRot(false)}
+ render();showDetails(d);
+ if(fromGlobe&&innerWidth<=850)$('details').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+}
+function reset(){
+ activeId=null;render();showDetails(null);
+ if(globe)globe.pointOfView({lat:20,lng:10,altitude:3.1},1000);
+}
+function setRot(v){
+ rotating=v;
+ if(globe)globe.controls().autoRotate=v;
+ $('rotBtn').textContent=v?'PAUSE':'ROTATE';
+}
+function syncChips(){
+ document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String((c.dataset.cat||null)===cat||(!c.dataset.cat&&!cat))));
+}
+const chips=$('chips');
+[['ALL',''],...Object.keys(COLORS).map(k=>[k,k])].forEach(([label,v])=>{
+ const b=el('button','chip',label);b.type='button';b.dataset.cat=v;
+ if(v)b.style.setProperty('--c',COLORS[v]);
+ b.onclick=()=>{cat=v||null;syncChips();render()};
+ chips.appendChild(b);
 });
+syncChips();
+$('q').addEventListener('input',e=>{query=e.target.value;render()});
+$('rotBtn').onclick=()=>setRot(!rotating);
+$('resetBtn').onclick=reset;
 
-globe=Globe()(document.getElementById("globeViz"))
- .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg")
- .backgroundColor("rgba(0,0,0,0)")
- .showAtmosphere(true)
- .atmosphereColor("#80b9b0")
- .atmosphereAltitude(0.13)
- .pointsData(locations)
- .pointLat("lat")
- .pointLng("lon")
- .pointColor(()=>"#9be0cc")
- .pointAltitude(0.009)
- .pointRadius(0.20)
- .pointResolution(12)
- .onPointClick(showLocation);
-
-globe.pointOfView({lat:20,lng:10,altitude:3.1});
-globe.controls().autoRotate=true;
-globe.controls().autoRotateSpeed=0.3;
-globe.controls().enableDamping=true;
-
-function resizeGlobe(){
- const el=document.getElementById("globeViz");
- globe.width(el.clientWidth);
- globe.height(el.clientHeight);
+try{
+ const host=$('globeViz');
+ globe=Globe()(host)
+  .backgroundColor('rgba(0,0,0,0)')
+  .showGraticules(true)
+  .showAtmosphere(true).atmosphereColor('#80b9b0').atmosphereAltitude(0.14)
+  .pointLat('lat').pointLng('lon')
+  .pointColor(d=>COLORS[d.category])
+  .pointAltitude(d=>d.id===activeId?0.05:0.015)
+  .pointRadius(d=>d.id===activeId?0.5:0.32)
+  .pointLabel(d=>'<div style="font:600 12px DM Sans,sans-serif;padding:4px 8px;background:#0d1217;border:1px solid #34413f;border-radius:3px">'+d.name+' · '+d.country+'</div>')
+  .onPointClick(d=>select(d.id,true))
+  .arcStartLat('sa').arcStartLng('oa').arcEndLat('sb').arcEndLng('ob')
+  .arcColor(()=>['rgba(131,201,182,0.15)','rgba(131,201,182,0.8)'])
+  .arcStroke(0.35).arcAltitudeAutoScale(0.4)
+  .arcDashLength(reduce?1:0.4).arcDashGap(reduce?0:0.6).arcDashAnimateTime(reduce?0:3500)
+  .ringLat('lat').ringLng('lon')
+  .ringColor(d=>t=>{const c=COLORS[d.category];return c+Math.round((1-t)*200).toString(16).padStart(2,'0')})
+  .ringMaxRadius(5).ringPropagationSpeed(reduce?0:2).ringRepeatPeriod(1300);
+ const m=globe.globeMaterial();
+ m.color.set('#102129');m.emissive.set('#08141a');m.shininess=8;
+ globe.pointOfView({lat:20,lng:10,altitude:3.1});
+ const c=globe.controls();
+ c.autoRotate=rotating;c.autoRotateSpeed=0.35;c.enableDamping=true;
+ c.addEventListener('start',()=>setRot(false));
+ new ResizeObserver(()=>{globe.width(host.clientWidth);globe.height(host.clientHeight)}).observe(host);
+ setRot(rotating);
+}catch(e){
+ globe=null;$('fallback').style.display='flex';
 }
-window.addEventListener("resize",resizeGlobe);
-setTimeout(resizeGlobe,500);
+render();showDetails(null);
+});
 </script>
 </body>
 </html>
