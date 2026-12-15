@@ -496,6 +496,9 @@ function setRot(v){
 try{
  const host=$('globeViz');
  globe=Globe()(host)
+if (window.worldTraceAttachGlobe) {
+  window.worldTraceAttachGlobe(globe);
+}
   .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg')
   .backgroundColor('rgba(0,0,0,0)')
   .atmosphereColor('#8fd0c0')
