@@ -3,18 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WORLDTRACE — The world, in context.</title>
-<meta name="claude:search" content="WorldTrace is an interactive 3D globe explorer prototype. Visitors search and filter sample locations by category, click points on a rotating dark globe, and follow animated arcs that link related places. Looks like a dark cartographic dashboard, similar to a data-journalism globe or flight tracker.">
-<meta name="description" content="WorldTrace — an interactive 3D globe to discover places, follow signals and understand connections.">
+<title>WORLDTRACE: The world, in context.</title>
+<meta name="description" content="WorldTrace: an interactive 3D globe showing live earthquakes and natural events.">
 <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.32.0/dist/globe.gl.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#080b0e;--panel:#0d1217;--line:#202a31;--muted:#84919a;--white:#edf1ed;--accent:#83c9b6;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#080b0e;--panel:#0d1217;--line:#202a31;--muted:#84919a;--white:#edf1ed;--accent:#83c9b6;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:'DM Sans',Arial,sans-serif}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--white);font-family:'DM Sans',Arial,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 header{min-height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4.5%;background:#090d10}
 .brand{font-size:21px;font-weight:800;letter-spacing:3px}.brand span{color:var(--accent)}
@@ -23,20 +22,20 @@ main{max-width:1600px;margin:auto;padding:30px 4.5%}
 .eyebrow{color:var(--accent);font-size:10px;letter-spacing:2.5px;font-weight:700}
 h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,48px);font-weight:500;margin:10px 0 7px;letter-spacing:-1px}
 .subtitle{font-size:13px;color:var(--muted);margin-bottom:24px}
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid var(--line)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 360px;border:1px solid var(--line)}
 .map-area{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#142329 0%,#0b1115 58%,#080b0e 100%)}
-#globeViz{height:640px;width:100%}
+#globeViz{height:680px;width:100%}
 .tools{position:absolute;right:16px;top:14px;z-index:3;display:flex;gap:7px}
 .tools button{background:#111b20;border:1px solid #34413f;padding:9px 12px;font-size:10px;letter-spacing:1px;border-radius:3px}
 .tools button:hover{border-color:var(--accent);color:var(--accent)}
 .hint{position:absolute;left:20px;bottom:16px;font-size:9px;letter-spacing:1.4px;color:#74827f;pointer-events:none}
-.fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted);font-size:13px;line-height:1.7}
-.sidebar{background:var(--panel);border-left:1px solid var(--line);padding:22px 20px;display:flex;flex-direction:column;max-height:640px;overflow:auto}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted);font-size:13px;line-height:1.7;pointer-events:none}
+.sidebar{background:var(--panel);border-left:1px solid var(--line);padding:22px 20px;max-height:680px;overflow:auto}
 .sidebar h2{font-size:13px;font-weight:600;letter-spacing:1px;margin:0 0 14px}
-#q{width:100%;background:#0a0f13;border:1px solid var(--line);border-radius:3px;padding:10px 12px;font-size:13px}
+#q{width:100%;background:#0a0f13;border:1px solid var(--line);border-radius:3px;padding:10px 12px;font-size:16px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .chip{background:transparent;border:1px solid var(--line);border-radius:20px;padding:5px 10px;font-size:9px;letter-spacing:1.2px;color:var(--muted)}
-.chip[aria-pressed="true"]{border-color:var(--c,var(--accent));color:var(--c,var(--accent))}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .signal{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-left:2px solid transparent;padding:13px 8px}
 .signal:hover .t,.signal[aria-pressed="true"] .t{color:var(--accent)}
 .signal[aria-pressed="true"]{border-left-color:var(--accent);background:#101a1f}
@@ -48,10 +47,7 @@ h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,48px);f
 .dl{font-size:9px;letter-spacing:2px}
 .detail h3{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:500;margin:8px 0}
 .detail p{font-size:12px;line-height:1.7;color:#a5b0b0;margin:6px 0}
-.links{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.links button{background:#111b20;border:1px solid #34413f;border-radius:3px;padding:6px 10px;font-size:11px}
-.links button:hover{border-color:var(--accent);color:var(--accent)}
-small{font-size:9px;color:#d0a76f;letter-spacing:1px}
+.tip{font:600 12px 'DM Sans',sans-serif;padding:4px 8px;background:#0d1217;border:1px solid #34413f;border-radius:3px;color:#edf1ed}
 footer{padding:26px 4.5%;display:flex;justify-content:space-between;gap:12px;color:#687572;font-size:10px;letter-spacing:1px}
 @media(max-width:850px){
  header{padding:0 16px}.badge{font-size:9px}
@@ -67,7 +63,7 @@ footer{padding:26px 4.5%;display:flex;justify-content:space-between;gap:12px;col
 <body>
 <header>
   <div class="brand">WORLD<span>TRACE</span></div>
-  <div class="badge">PROTOTYPE · SAMPLE DATA</div>
+  <div class="badge">PROTOTYPE · LIVE: USGS + NASA</div>
 </header>
 <main>
   <div class="eyebrow">A GLOBAL EXPLORATION PLATFORM</div>
@@ -79,104 +75,109 @@ footer{padding:26px 4.5%;display:flex;justify-content:space-between;gap:12px;col
         <button id="rotBtn" aria-label="Toggle auto rotation">PAUSE</button>
         <button id="resetBtn" aria-label="Reset globe view">RESET</button>
       </div>
-      <div id="globeViz" aria-label="Interactive 3D globe" role="application"></div>
-      <div class="hint">DRAG TO ROTATE · SCROLL TO ZOOM · CLICK A POINT</div>
-      <div class="fallback" id="fallback">The 3D globe could not load. Your browser may not support WebGL, or the network blocked the library. You can still browse locations in the list.</div>
+      <div id="globeViz" role="application" aria-label="Interactive 3D globe"></div>
+      <div class="overlay" id="overlay">Loading live signals…</div>
+      <div class="hint">DRAG TO ROTATE · PINCH TO ZOOM · TAP A POINT</div>
     </div>
     <aside class="sidebar">
-      <h2>EXPLORE LOCATIONS</h2>
-      <input id="q" type="search" placeholder="Search a city or country" aria-label="Search locations">
+      <h2 id="count">LIVE SIGNALS</h2>
+      <input id="q" type="search" placeholder="Search signals" aria-label="Search signals">
       <div class="chips" id="chips"></div>
       <div id="list"></div>
       <div class="detail" id="details" aria-live="polite"></div>
     </aside>
   </section>
 </main>
-<footer><span>WORLDTRACE © 2026</span><span>ONE PLANET. MANY PERSPECTIVES.</span></footer>
+<footer><span>WORLDTRACE © 2026</span><span>DATA: USGS · NASA EONET</span></footer>
 
 <script>
 window.addEventListener('DOMContentLoaded',function(){
-const COLORS={COMMUNITY:'#83c9b6',TECHNOLOGY:'#7fb2ff',SCIENCE:'#e0a8ff',ENVIRONMENT:'#a7e07a'};
-const DATA=[
- {id:'erbil',name:'Erbil',country:'Iraq',lat:36.191,lon:44.009,category:'COMMUNITY',description:'Sample entry for the Kurdistan Region of Iraq, one of the oldest continuously inhabited cities.',links:['london','nairobi']},
- {id:'london',name:'London',country:'United Kingdom',lat:51.507,lon:-0.128,category:'TECHNOLOGY',description:'Sample entry for technology and fintech information.',links:['newyork','tokyo','erbil']},
- {id:'tokyo',name:'Tokyo',country:'Japan',lat:35.676,lon:139.65,category:'SCIENCE',description:'Sample entry for scientific research and robotics information.',links:['london','saopaulo']},
- {id:'newyork',name:'New York',country:'United States',lat:40.713,lon:-74.006,category:'ENVIRONMENT',description:'Sample entry for urban climate and environmental information.',links:['london','saopaulo']},
- {id:'nairobi',name:'Nairobi',country:'Kenya',lat:-1.292,lon:36.822,category:'COMMUNITY',description:'Sample entry for community projects and mobile innovation.',links:['erbil','saopaulo']},
- {id:'saopaulo',name:'São Paulo',country:'Brazil',lat:-23.551,lon:-46.633,category:'TECHNOLOGY',description:'Sample entry for technology and innovation.',links:['newyork','nairobi','tokyo']}
-];
-const byId=Object.fromEntries(DATA.map(d=>[d.id,d]));
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let rotating=!reduce,activeId=null,cat=null,query='',globe=null;
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PAL=['#a7e07a','#7fb2ff','#e0a8ff','#83c9b6','#ffb86b','#ff7b7b','#f2e66b'];
+const cmap={};
+const colorOf=c=>cmap[c]||(cmap[c]=PAL[Object.keys(cmap).length%PAL.length]);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let DATA=[],cat=null,query='',activeId=null,rotating=!reduce,globe=null;
 
-function visible(){
- const q=query.trim().toLowerCase();
- return DATA.filter(d=>(!cat||d.category===cat)&&(!q||(d.name+' '+d.country).toLowerCase().includes(q)));
+async function load(){
+ const out=[];
+ const [qk,ev]=await Promise.allSettled([
+  fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson').then(r=>r.json()),
+  fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=60').then(r=>r.json())
+ ]);
+ if(qk.status==='fulfilled')qk.value.features.forEach(f=>out.push({id:'u'+f.id,cat:'EARTHQUAKE',title:f.properties.title,sub:'Magnitude '+f.properties.mag+', depth '+Math.round(f.geometry.coordinates[2])+' km.',lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],w:Math.min(1,Math.max(.2,(f.properties.mag-4)/4)),src:'USGS',url:f.properties.url,time:f.properties.time}));
+ if(ev.status==='fulfilled')ev.value.events.forEach(e=>{
+  const g=e.geometry&&e.geometry[e.geometry.length-1];if(!g)return;
+  const c=g.type==='Point'?g.coordinates:(g.coordinates&&g.coordinates[0]&&g.coordinates[0][0]);
+  if(!Array.isArray(c)||typeof c[0]!=='number')return;
+  out.push({id:'e'+e.id,cat:((e.categories&&e.categories[0]&&e.categories[0].title)||'EVENT').toUpperCase(),title:e.title,sub:'Open natural event tracked by NASA EONET.',lat:c[1],lon:c[0],w:.5,src:'NASA EONET',url:e.link,time:new Date(g.date).getTime()});
+ });
+ return out.sort((a,b)=>b.time-a.time);
 }
-function arcs(vis){
- const ids=new Set(vis.map(d=>d.id)),out=[];
- vis.forEach(a=>a.links.forEach(l=>{if(ids.has(l)&&a.id<l){const b=byId[l];out.push({a,b,sa:a.lat,oa:a.lon,sb:b.lat,ob:b.lon})}}));
- return out;
+function visible(){
+ const k=query.trim().toLowerCase();
+ return DATA.filter(d=>(!cat||d.cat===cat)&&(!k||d.title.toLowerCase().includes(k)));
+}
+function renderChips(){
+ const box=$('chips');box.replaceChildren();
+ ['ALL',...Array.from(new Set(DATA.map(d=>d.cat)))].forEach(c=>{
+  const b=el('button','chip',c);b.type='button';
+  b.setAttribute('aria-pressed',String(c==='ALL'?!cat:cat===c));
+  b.onclick=()=>{cat=c==='ALL'?null:c;renderChips();render()};
+  box.appendChild(b);
+ });
 }
 function render(){
  const vis=visible(),list=$('list');
+ $('count').textContent='LIVE SIGNALS ('+vis.length+')';
  list.replaceChildren();
- if(!vis.length)list.appendChild(el('div','empty','No locations match your search.'));
- vis.forEach(d=>{
+ if(!vis.length&&DATA.length)list.appendChild(el('div','empty','No signals match your search.'));
+ vis.slice(0,80).forEach(d=>{
   const b=el('button','signal');b.type='button';
   b.setAttribute('aria-pressed',String(d.id===activeId));
-  const c=el('div','cat',d.category);c.style.color=COLORS[d.category];
-  b.append(c,el('span','t',d.name),el('div','pl',d.country));
+  const c=el('div','cat',d.cat);c.style.color=colorOf(d.cat);
+  b.append(c,el('span','t',d.title),el('div','pl',new Date(d.time).toLocaleString()));
   b.onclick=()=>select(d.id,false);
   list.appendChild(b);
  });
  if(globe){
-  globe.pointsData(vis).arcsData(arcs(vis));
-  globe.ringsData(activeId&&vis.some(d=>d.id===activeId)?[byId[activeId]]:[]);
+  globe.pointsData(vis);
+  const a=activeId&&vis.find(d=>d.id===activeId);
+  globe.ringsData(a?[a]:[]);
  }
 }
 function showDetails(d){
  const box=$('details');box.replaceChildren();
  if(!d){
-  const l=el('div','dl','LOCATION DETAILS');l.style.color='var(--accent)';
-  box.append(l,el('h3',null,'Explore the planet.'),el('p',null,'Select a point on the globe or a location in the list.'),el('small',null,'SAMPLE CONTENT · NOT LIVE DATA'));
+  const l=el('div','dl','DETAILS');l.style.color='var(--accent)';
+  box.append(l,el('h3',null,'Explore the planet.'),el('p',null,'Tap a point on the globe or a signal in the list.'));
   return;
  }
- const l=el('div','dl',d.category);l.style.color=COLORS[d.category];
- const links=el('div','links');
- d.links.forEach(id=>{const b=el('button',null,byId[id].name+' →');b.type='button';b.onclick=()=>select(id,false);links.appendChild(b)});
- box.append(l,el('h3',null,d.name),el('p',null,d.country),el('p',null,d.description),el('p',null,'CONNECTED TO'),links,el('small',null,'SAMPLE CONTENT · NOT LIVE DATA'));
+ const l=el('div','dl',d.cat);l.style.color=colorOf(d.cat);
+ box.append(l,el('h3',null,d.title),el('p',null,d.sub),el('p',null,'Source: '+d.src));
+ if(/^https:\/\//.test(d.url||'')){
+  const p=el('p'),a=el('a',null,'Open source page');a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';
+  p.appendChild(a);box.appendChild(p);
+ }
 }
 function select(id,fromGlobe){
- const d=byId[id];if(!d)return;
- if(cat&&d.category!==cat)cat=null,syncChips();
+ const d=DATA.find(x=>x.id===id);if(!d)return;
  activeId=id;
  if(globe){globe.pointOfView({lat:d.lat,lng:d.lon,altitude:1.8},1000);setRot(false)}
  render();showDetails(d);
- if(fromGlobe&&innerWidth<=850)$('details').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+ if(innerWidth<=850)$('details').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
 }
 function reset(){
  activeId=null;render();showDetails(null);
- if(globe)globe.pointOfView({lat:20,lng:10,altitude:3.1},1000);
+ if(globe)globe.pointOfView({lat:20,lng:10,altitude:3},1000);
 }
 function setRot(v){
  rotating=v;
  if(globe)globe.controls().autoRotate=v;
  $('rotBtn').textContent=v?'PAUSE':'ROTATE';
 }
-function syncChips(){
- document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String((c.dataset.cat||null)===cat||(!c.dataset.cat&&!cat))));
-}
-const chips=$('chips');
-[['ALL',''],...Object.keys(COLORS).map(k=>[k,k])].forEach(([label,v])=>{
- const b=el('button','chip',label);b.type='button';b.dataset.cat=v;
- if(v)b.style.setProperty('--c',COLORS[v]);
- b.onclick=()=>{cat=v||null;syncChips();render()};
- chips.appendChild(b);
-});
-syncChips();
 $('q').addEventListener('input',e=>{query=e.target.value;render()});
 $('rotBtn').onclick=()=>setRot(!rotating);
 $('resetBtn').onclick=reset;
@@ -184,34 +185,34 @@ $('resetBtn').onclick=reset;
 try{
  const host=$('globeViz');
  globe=Globe()(host)
+  .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg')
   .backgroundColor('rgba(0,0,0,0)')
-  .showGraticules(true)
-  .showAtmosphere(true).atmosphereColor('#80b9b0').atmosphereAltitude(0.14)
+  .atmosphereColor('#8fd0c0').atmosphereAltitude(0.2)
   .pointLat('lat').pointLng('lon')
-  .pointColor(d=>COLORS[d.category])
-  .pointAltitude(d=>d.id===activeId?0.05:0.015)
-  .pointRadius(d=>d.id===activeId?0.5:0.32)
-  .pointLabel(d=>'<div style="font:600 12px DM Sans,sans-serif;padding:4px 8px;background:#0d1217;border:1px solid #34413f;border-radius:3px">'+d.name+' · '+d.country+'</div>')
+  .pointColor(d=>colorOf(d.cat))
+  .pointRadius(d=>d.id===activeId?0.9:0.25+d.w*0.45)
+  .pointAltitude(d=>d.id===activeId?0.06:0.01)
+  .pointLabel(d=>'<div class="tip">'+esc(d.title)+'</div>')
   .onPointClick(d=>select(d.id,true))
-  .arcStartLat('sa').arcStartLng('oa').arcEndLat('sb').arcEndLng('ob')
-  .arcColor(()=>['rgba(131,201,182,0.15)','rgba(131,201,182,0.8)'])
-  .arcStroke(0.35).arcAltitudeAutoScale(0.4)
-  .arcDashLength(reduce?1:0.4).arcDashGap(reduce?0:0.6).arcDashAnimateTime(reduce?0:3500)
-  .ringLat('lat').ringLng('lon')
-  .ringColor(d=>t=>{const c=COLORS[d.category];return c+Math.round((1-t)*200).toString(16).padStart(2,'0')})
-  .ringMaxRadius(5).ringPropagationSpeed(reduce?0:2).ringRepeatPeriod(1300);
- const m=globe.globeMaterial();
- m.color.set('#102129');m.emissive.set('#08141a');m.shininess=8;
- globe.pointOfView({lat:20,lng:10,altitude:3.1});
+  .ringLat('lat').ringLng('lon').ringMaxRadius(5)
+  .ringPropagationSpeed(reduce?0:2).ringRepeatPeriod(1300)
+  .ringColor(()=>t=>'rgba(131,201,182,'+(1-t)+')');
+ globe.pointOfView({lat:20,lng:10,altitude:3});
  const c=globe.controls();
  c.autoRotate=rotating;c.autoRotateSpeed=0.35;c.enableDamping=true;
  c.addEventListener('start',()=>setRot(false));
  new ResizeObserver(()=>{globe.width(host.clientWidth);globe.height(host.clientHeight)}).observe(host);
  setRot(rotating);
 }catch(e){
- globe=null;$('fallback').style.display='flex';
+ globe=null;$('overlay').textContent='The 3D globe could not load. Your browser may not support WebGL.';
 }
-render();showDetails(null);
+showDetails(null);
+load().then(d=>{
+ DATA=d;
+ if(!d.length){$('overlay').textContent='Could not load live data. Refresh the page to try again.';return}
+ $('overlay').style.display='none';
+ renderChips();render();
+}).catch(()=>{$('overlay').textContent='Could not load live data. Refresh the page to try again.'});
 });
 </script>
 </body>
