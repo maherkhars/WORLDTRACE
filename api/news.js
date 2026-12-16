@@ -48,19 +48,52 @@ const C = {
 
 const CACHE_TTL = 10 * 60 * 1000;
 const memoryCache = new Map();
-const translationCache = new Map();
 const inFlight = new Map();
 
 const RSS_SOURCES = [
-  {name:'DW',country:'Germany',url:'https://rss.dw.com/rdf/rss-en-all'},
-  {name:'BBC',country:'United Kingdom',url:'https://feeds.bbci.co.uk/news/world/rss.xml'},
-  {name:'Al Jazeera',country:'Qatar',url:'https://www.aljazeera.com/xml/rss/all.xml'},
-  {name:'France 24',country:'France',url:'https://www.france24.com/en/rss'},
-  {name:'NPR',country:'United States',url:'https://feeds.npr.org/1004/rss.xml'}
+  {
+    name:'DW',
+    country:'Germany',
+    url:'https://rss.dw.com/rdf/rss-en-all'
+  },
+  {
+    name:'BBC',
+    country:'United Kingdom',
+    url:'https://feeds.bbci.co.uk/news/world/rss.xml'
+  },
+  {
+    name:'Al Jazeera',
+    country:'Qatar',
+    url:'https://www.aljazeera.com/xml/rss/all.xml'
+  },
+  {
+    name:'France 24',
+    country:'France',
+    url:'https://www.france24.com/en/rss'
+  },
+  {
+    name:'NPR',
+    country:'United States',
+    url:'https://feeds.npr.org/1004/rss.xml'
+  }
+];
+
+const ARABIC_SOURCES = [
+  {
+    name:'الجزيرة',
+    country:'Qatar',
+    url:'https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9'
+  },
+  {
+    name:'العربية',
+    country:'United Arab Emirates',
+    url:'https://www.alarabiya.net/feed/rss2/ar.xml'
+  }
 ];
 
 const ts = s => {
   const m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/.exec(s || '');
+
   return m
     ? Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6])
     : 0;
@@ -81,107 +114,30 @@ function decodeXML(value) {
 
 function getXMLTag(xml,tag) {
   const safeTag = tag.replace(':','\\:');
-  const re = new RegExp('<'+safeTag+'\\b[^>]*>([\\s\\S]*?)<\\/'+safeTag+'>','i');
+  const re = new RegExp(
+    '<'+safeTag+'\\b[^>]*>([\\s\\S]*?)<\\/'+safeTag+'>',
+    'i'
+  );
+
   const match = xml.match(re);
   return match ? decodeXML(match[1]) : '';
 }
 
 function getFeedLink(block) {
   const normal = getXMLTag(block,'link');
-  if (normal && /^https?:\/\//i.test(normal)) return normal;
 
-  const atom = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i);
+  if (normal && /^https?:\/\//i.test(normal)) {
+    return normal;
+  }
+
+  const atom = block.match(
+    /<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i
+  );
+
   return atom ? decodeXML(atom[1]) : normal;
 }
 
-/* Arabic translation */
-
-async function translateToArabic(text) {
-  const original = String(text || '').trim();
-  if (!original) return original;
-
-  if (/[\u0600-\u06FF]/.test(original)) return original;
-
-  if (translationCache.has(original)) {
-    return translationCache.get(original);
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(),3000);
-
-  try {
-    const url =
-      'https://translate.googleapis.com/translate_a/single' +
-      '?client=gtx&sl=auto&tl=ar&dt=t&q=' +
-      encodeURIComponent(original.slice(0,450));
-
-    const response = await fetch(url,{
-      signal:controller.signal
-    });
-
-    if (!response.ok) throw new Error('Translation status '+response.status);
-
-    const data = await response.json();
-
-    const translated = Array.isArray(data[0])
-      ? data[0].map(part => part[0] || '').join('').trim()
-      : '';
-
-    if (!/[\u0600-\u06FF]/.test(translated)) {
-      throw new Error('No Arabic translation returned');
-    }
-
-    if (translationCache.size > 1500) translationCache.clear();
-    translationCache.set(original,translated);
-
-    return translated;
-
-  } catch (error) {
-    console.warn('WorldTrace translation:',error.message);
-    return original;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-async function translateNewsToArabic(data) {
-  const allItems = [];
-
-  (data.hubs || []).forEach(group => {
-    (group.items || []).forEach(item => allItems.push(item));
-  });
-
-  // ترجمة أول 30 خبراً فقط لتجنب تعطيل API
-  const selected = allItems.slice(0,30);
-  let index = 0;
-
-  async function worker() {
-    while (index < selected.length) {
-      const item = selected[index++];
-      const original = item.title || '';
-
-      const translated = await translateToArabic(original);
-
-      item.originalTitle = original;
-      item.title_ar = translated;
-      item.title = translated;
-    }
-  }
-
-  await Promise.all(
-    Array.from({length:10},() => worker())
-  );
-
-  // بقية الأخبار تحتفظ بعناوينها الأصلية إذا لم تتم ترجمتها
-  allItems.slice(30).forEach(item => {
-    item.originalTitle = item.title;
-    item.title_ar = item.title;
-  });
-
-  return {...data,language:'ar'};
-}
-
-/* GDELT */
+/* GDELT - English news */
 
 async function fetchGDELT(span) {
   const q =
@@ -197,7 +153,10 @@ async function fetchGDELT(span) {
 
   try {
     const r = await fetch(url,{signal:controller.signal});
-    if (!r.ok) throw new Error('GDELT status '+r.status);
+
+    if (!r.ok) {
+      throw new Error('GDELT status '+r.status);
+    }
 
     const data = await r.json();
     const by = {};
@@ -205,10 +164,15 @@ async function fetchGDELT(span) {
     (data.articles || []).forEach(a => {
       const country = a.sourcecountry;
       const coords = C[country];
+
       if (!coords || !a.url || !a.title) return;
 
       const group = by[country] || (by[country] = {
-        country,lat:coords[0],lon:coords[1],n:0,items:[]
+        country,
+        lat:coords[0],
+        lon:coords[1],
+        n:0,
+        items:[]
       });
 
       group.n++;
@@ -223,13 +187,17 @@ async function fetchGDELT(span) {
       }
     });
 
-    return {hubs:Object.values(by),source:'GDELT'};
+    return {
+      hubs:Object.values(by),
+      source:'GDELT'
+    };
+
   } finally {
     clearTimeout(timeout);
   }
 }
 
-/* RSS */
+/* RSS parser */
 
 async function fetchRSS(source) {
   const controller = new AbortController();
@@ -238,15 +206,21 @@ async function fetchRSS(source) {
   try {
     const r = await fetch(source.url,{
       signal:controller.signal,
-      headers:{'User-Agent':'WorldTrace/1.0'}
+      headers:{
+        'User-Agent':'WorldTrace/1.0'
+      }
     });
 
-    if (!r.ok) throw new Error(source.name+' RSS status '+r.status);
+    if (!r.ok) {
+      throw new Error(source.name+' RSS status '+r.status);
+    }
 
     const xml = await r.text();
+
     const blocks =
       xml.match(/<item\b[\s\S]*?<\/item>/gi) ||
-      xml.match(/<entry\b[\s\S]*?<\/entry>/gi) || [];
+      xml.match(/<entry\b[\s\S]*?<\/entry>/gi) ||
+      [];
 
     const items = blocks.map(block => {
       const title = getXMLTag(block,'title');
@@ -264,18 +238,29 @@ async function fetchRSS(source) {
         domain:source.name,
         time:date ? (Date.parse(date) || 0) : 0
       };
+
     }).filter(item =>
-      item.title && /^https?:\/\//i.test(item.url || '')
+      item.title &&
+      /^https?:\/\//i.test(item.url || '')
     );
 
-    return {source,items};
+    return {
+      source,
+      items
+    };
+
   } finally {
     clearTimeout(timeout);
   }
 }
 
+/* International RSS fallback */
+
 async function fetchRSSFallback() {
-  const results = await Promise.allSettled(RSS_SOURCES.map(fetchRSS));
+  const results = await Promise.allSettled(
+    RSS_SOURCES.map(fetchRSS)
+  );
+
   const by = {};
   const seen = new Set();
 
@@ -284,6 +269,7 @@ async function fetchRSSFallback() {
 
     const {source,items} = result.value;
     const coords = C[source.country];
+
     if (!coords) return;
 
     const group = by[source.country] || (by[source.country] = {
@@ -296,50 +282,134 @@ async function fetchRSSFallback() {
 
     items.forEach(item => {
       if (seen.has(item.url)) return;
+
       seen.add(item.url);
       group.n++;
 
-      if (group.items.length < 40) group.items.push(item);
+      if (group.items.length < 40) {
+        group.items.push(item);
+      }
     });
   });
 
-  const hubs = Object.values(by).filter(group => group.items.length > 0);
+  const hubs = Object.values(by).filter(
+    group => group.items.length > 0
+  );
 
-  if (!hubs.length) throw new Error('All international RSS sources failed');
+  if (!hubs.length) {
+    throw new Error('All international RSS sources failed');
+  }
 
-  hubs.forEach(group => group.items.sort((a,b) => b.time-a.time));
+  hubs.forEach(group => {
+    group.items.sort((a,b) => b.time-a.time);
+  });
 
-  return {hubs,source:'International RSS',fallback:true};
+  return {
+    hubs,
+    source:'International RSS',
+    fallback:true
+  };
 }
 
-/* Fetch news */
+/* Arabic news - Al Jazeera + Al Arabiya */
 
-async function fetchNews(span) {
+async function fetchArabicNews() {
+  const results = await Promise.allSettled(
+    ARABIC_SOURCES.map(fetchRSS)
+  );
+
+  const hubs = [];
+  const seen = new Set();
+
+  results.forEach(result => {
+    if (result.status !== 'fulfilled') {
+      return;
+    }
+
+    const {source,items} = result.value;
+    const coords = C[source.country];
+
+    if (!coords || !items.length) return;
+
+    const uniqueItems = items
+      .filter(item => {
+        if (seen.has(item.url)) return false;
+        seen.add(item.url);
+        return true;
+      })
+      .sort((a,b) => b.time-a.time)
+      .slice(0,40);
+
+    if (!uniqueItems.length) return;
+
+    hubs.push({
+      country:source.country,
+      lat:coords[0],
+      lon:coords[1],
+      n:uniqueItems.length,
+      items:uniqueItems
+    });
+  });
+
+  if (!hubs.length) {
+    throw new Error('Arabic news sources unavailable');
+  }
+
+  return {
+    hubs,
+    source:'Al Jazeera + Al Arabiya',
+    language:'ar'
+  };
+}
+
+/* Fetch news by language */
+
+async function fetchNews(span,language) {
+  if (language === 'ar') {
+    return await fetchArabicNews();
+  }
+
   try {
     const result = await fetchGDELT(span);
 
     if (result.hubs.length > 0) {
-      return await translateNewsToArabic(result);
+      return result;
     }
+
   } catch (error) {
-    console.warn('WorldTrace GDELT fallback:',error.message);
+    console.warn(
+      'WorldTrace GDELT fallback:',
+      error.message
+    );
   }
 
-  const fallback = await fetchRSSFallback();
-  return await translateNewsToArabic(fallback);
+  return await fetchRSSFallback();
 }
 
 /* API */
 
 module.exports = async (req,res) => {
-  const span = req.query && req.query.range === 'week' ? '7d' : '24h';
-  const cacheKey = span;
+  const span =
+    req.query && req.query.range === 'week'
+      ? '7d'
+      : '24h';
+
+  const language =
+    req.query && req.query.lang === 'ar'
+      ? 'ar'
+      : 'en';
+
+  const cacheKey = span+'-'+language;
   const cached = memoryCache.get(cacheKey);
 
-  res.setHeader('Cache-Control','s-maxage=600, stale-while-revalidate=1200');
+  res.setHeader(
+    'Cache-Control',
+    's-maxage=600, stale-while-revalidate=1200'
+  );
 
   if (cached && Date.now()-cached.time < CACHE_TTL) {
     res.setHeader('X-News-Source','memory-cache');
+
     return res.status(200).json(cached.data);
   }
 
@@ -347,8 +417,12 @@ module.exports = async (req,res) => {
     let request = inFlight.get(cacheKey);
 
     if (!request) {
-      request = fetchNews(span).then(data => {
-        memoryCache.set(cacheKey,{data,time:Date.now()});
+      request = fetchNews(span,language).then(data => {
+        memoryCache.set(cacheKey,{
+          data,
+          time:Date.now()
+        });
+
         return data;
       });
 
@@ -356,12 +430,19 @@ module.exports = async (req,res) => {
     }
 
     const data = await request;
-    res.setHeader('X-News-Source',data.source || 'unknown');
+
+    res.setHeader(
+      'X-News-Source',
+      data.source || 'unknown'
+    );
 
     return res.status(200).json(data);
 
   } catch (error) {
-    console.error('WorldTrace news error:',error);
+    console.error(
+      'WorldTrace news error:',
+      error
+    );
 
     if (cached && cached.data) {
       res.setHeader('X-News-Source','stale-cache');
