@@ -105,6 +105,28 @@ html[dir=rtl] h1,html[dir=rtl] .detail h3{font-family:'IBM Plex Sans Arabic',san
  footer{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.newsbar-track,.ring{animation:none}}
+.spot{backdrop-filter:blur(10px);animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px}
+.mag{float:inline-end;font-weight:700;font-size:12px;border:1px solid currentColor;border-radius:3px;padding:1px 6px}
+.stats,.workspace{border-radius:6px;overflow:hidden}
+@media(max-width:850px){
+ h1{font-size:30px}.subtitle{font-size:13px;margin-bottom:14px}
+ .badge{display:none}
+ #map{height:64svh}
+ .tools{top:10px;inset-inline-start:10px;inset-inline-end:10px;justify-content:flex-end}
+ .tools button{min-height:40px;padding:8px 12px}
+ .maplibregl-ctrl-bottom-right{display:none}
+ .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px;scrollbar-width:none}
+ .chip{flex-shrink:0;white-space:nowrap;min-height:38px}
+ .sidebar{display:flex;flex-direction:column;max-height:none;padding:16px}
+ #list{max-height:55vh;overflow:auto}
+ .signal{padding:15px 8px;min-height:56px}
+ .detail{order:-1;margin:0 0 16px;padding:0 0 16px;border-top:0;border-bottom:1px solid var(--line)}
+ .detail.idle{display:none}
+ .spot{inset-inline-end:10px;bottom:34px;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){.spot{animation:none}}
 </style>
 </head>
 <body>
@@ -406,6 +428,7 @@ function renderChips(){
  ['ALL',...Array.from(new Set(DATA.map(d=>d.cat)))].forEach(c=>{
   const b=el('button','chip',c==='ALL'?T('all'):catLabel(c));
   b.type='button';b.setAttribute('aria-pressed',String(c==='ALL'?!cat:cat===c));
+  if(c!=='ALL'){const s=el('i','dot');s.style.background=colorOf(c);b.prepend(s)}
   b.onclick=()=>{cat=c==='ALL'?null:c;renderChips();render()};
   box.appendChild(b);
  });
@@ -419,6 +442,7 @@ function render(){
  vis.slice(0,80).forEach(d=>{
   const b=el('button','signal');b.type='button';b.setAttribute('aria-pressed',String(d.id===activeId));
   const c=el('div','cat',catLabel(d.cat));c.style.color=colorOf(d.cat);
+  if(d.kind==='q')c.appendChild(el('span','mag','M'+d.mag));
   b.append(c,el('span','t',d.title),el('div','pl',d.kind==='c'||d.kind==='n'?d.src:new Date(d.time).toLocaleString(lang==='ar'?'ar':'en')));
   b.onclick=()=>{stopTour();select(d.id,false)};
   list.appendChild(b);
@@ -427,7 +451,7 @@ function render(){
 }
 
 function showDetails(d){
- const box=$('details'),sp=$('spot');box.replaceChildren();
+ const box=$('details'),sp=$('spot');box.replaceChildren();box.classList.toggle('idle',!d);
  if(!d){
   sp.className='spot';
   const l=el('div','dl',T('details'));l.style.color='var(--accent)';
@@ -436,7 +460,8 @@ function showDetails(d){
  const l=el('div','dl',catLabel(d.cat));l.style.color=colorOf(d.cat);
  box.append(l,el('h3',null,d.title),el('p',null,subOf(d)),el('p',null,T('source')+d.src));
  /* floating card on the map */
- sp.replaceChildren();sp.className='spot on';
+ sp.replaceChildren();sp.className='spot on';sp.style.cursor='pointer';
+ sp.onclick=()=>$('details').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
  const sl=el('div','dl',catLabel(d.cat));sl.style.color=colorOf(d.cat);
  sp.append(sl,el('span','t',d.title),el('div','pl',d.time?ago(d.time)+' · '+d.src:d.src));
  if(d.items){
