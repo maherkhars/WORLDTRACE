@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -155,6 +156,10 @@ html[dir=rtl] h1{font-size:clamp(28px,4vw,44px)}
 .news-headline{white-space:nowrap;unicode-bidi:plaintext}
 .newsbar-empty{color:#84919a;padding:15px;font-size:11px;white-space:nowrap}
 @keyframes newsScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes newsScrollRTL{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+html[dir=rtl] .newsbar-label{direction:rtl}
+html[dir=rtl] .news-item{direction:rtl;flex-direction:row}
+html[dir=rtl] .news-country{direction:rtl}
 .maplibregl-ctrl-group{background:#111b20!important}
 .maplibregl-ctrl button{filter:invert(1)}
 .maplibregl-ctrl-attrib{background:#111b20cc!important;color:#ddd!important}
@@ -519,9 +524,10 @@ async function loadCrypto(){
  return {coins,hubs};
 }
 
+/* NEWS: language is sent to the API */
 async function loadNews(){
  try{
-  const r=await ft('/api/news?range='+range);
+  const r=await ft('/api/news?range='+encodeURIComponent(range)+'&lang='+encodeURIComponent(lang));
   if(!r.ok)throw new Error('News API '+r.status);
   const d=await r.json(),hubs=Array.isArray(d.hubs)?d.hubs:[];
   const mx=Math.max(1,...hubs.map(g=>g.n||1));
@@ -573,7 +579,6 @@ function countryFromHeadline(title){
 }
 
 function headlineOf(item){
- if(lang==='ar'&&item.title_ar)return item.title_ar;
  return item.title||'';
 }
 
@@ -607,7 +612,8 @@ function renderNewsTicker(){
  const duration=Math.max(300,distance/22);
  track.style.setProperty('--news-duration',duration+'s');
  void track.offsetWidth;
- track.style.animation='newsScroll '+duration+'s linear infinite';
+ const animationName=lang==='ar'?'newsScrollRTL':'newsScroll';
+ track.style.animation=reduce?'none':animationName+' '+duration+'s linear infinite';
 }
 
 function syncRange(){
@@ -775,6 +781,7 @@ $('satBtn').onclick=()=>{
 $('langBtn').onclick=()=>{
  lang=lang==='ar'?'en':'ar';
  applyLang();
+ boot();
 };
 $('q').addEventListener('input',e=>{
  query=e.target.value;render();
